@@ -5,7 +5,6 @@ import { buscarActivos } from '../../assets/services/busquedaService';
 import type { ActivoAvanzado } from '../../types/activoAvanzado';
 
 // Necesitas instalar iconos si no lo has hecho: npm install @mui/icons-material
-import BarraBusqueda from '../../components/BarraBusquedaTexto.tsx';
 import ResultadosBusqueda from '../../components/ResultadosBusqueda.tsx';
 import type { FiltrosActivosAvanzado } from '../../types/filtrosActivosAvanzado.tsx';
 import Filtros from '@/components/Filtros.tsx';
@@ -13,7 +12,7 @@ import Filtros from '@/components/Filtros.tsx';
 export default function BuscadorActivos() {
     const [activos, setActivos] = useState<ActivoAvanzado[]>([]);
     const [cargando, setCargando] = useState(true);
-    const [textoBusqueda, setTextoBusqueda] = useState('');
+    //const [textoBusqueda, setTextoBusqueda] = useState('');
     
     const [searchParams] = useSearchParams();
     const [filtros, setFiltros] = useState<FiltrosActivosAvanzado>(() => {
@@ -44,7 +43,6 @@ export default function BuscadorActivos() {
             try {
                 const respuesta = await buscarActivos({
                     ...filtros,
-                    filtroTexto: textoBusqueda || undefined,
                 });
                 if (!cancelado && respuesta.data) {
                     setActivos(respuesta.data);
@@ -63,19 +61,13 @@ export default function BuscadorActivos() {
             cancelado=true
         };
         
-    }, [textoBusqueda, filtros]);
+    }, [ filtros]);
 
     return (
         <div className="p-6 bg-gray-50 min-h-screen">
             <div className="max-w-7xl mx-auto space-y-6">
-                <h1 className="text-3xl font-bold text-gray-800">Inventario General</h1>
-                
-                {/* Barra de Búsqueda Global */}
-                <BarraBusqueda 
-                    texto={textoBusqueda}
-                    onChange={setTextoBusqueda}
-                    placeholder='Ingrese el nombre de un activo'
-                />
+                <h1 className="text-3xl font-bold text-gray-800">Busqueda avanzada de activos</h1>
+                               
 
                 {/* Filtros */}
                 <Filtros

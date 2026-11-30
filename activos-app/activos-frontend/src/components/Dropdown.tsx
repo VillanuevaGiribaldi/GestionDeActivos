@@ -12,13 +12,15 @@ interface Props {
     opciones: valorIdNombre[];
     value?: number;
     onChange: (value: number | undefined) => void;
+    none?:string | null
 }
 
 export default function Dropdown({
     label,
     opciones,
     value,
-    onChange
+    onChange,
+    none = 'Todos'
 }: Props) {
     return (
         <FormControl fullWidth size="small">
@@ -36,7 +38,7 @@ export default function Dropdown({
                 }
             >
                 <MenuItem value="">
-                    Todos los estados
+                    {none}
                 </MenuItem>
                 {opciones.map((opcion) => (
                     <MenuItem key={opcion.id} value={opcion.id}>

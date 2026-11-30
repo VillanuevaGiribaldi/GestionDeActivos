@@ -3,6 +3,7 @@ import Dropdown from "./Dropdown";
 import type { Estado } from "@/types/estado";
 import { getEstados } from "@/assets/services/estadoService";
 import type { FiltrosActivosAvanzado } from "@/types/filtrosActivosAvanzado";
+import { ORDENES_COLUMNAS_PERMITIDOS } from "@/types/filtrosActivosAvanzado";
 import { Box,Typography } from "@mui/material";
 import Autocompletar from "./Autocompletar";
 import type { Tipo } from "@/types/tipo";
@@ -13,6 +14,8 @@ import { listarTipos } from "@/assets/services/tipoService";
 import { listarPersonas } from "@/assets/services/personaService";
 import { getUbicaciones } from "@/assets/services/ubicacionService";
 import { listarMarcas } from "@/assets/services/marcaService";
+import BarraBusqueda from "./BarraBusquedaTexto";
+import BotonOrden from "./BotonOrden";
 
 interface filtrosProp{
     filtro: FiltrosActivosAvanzado;
@@ -110,7 +113,67 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
     }, []);
     return(
         <>
-<Box sx={{ mt: 2, mb: 2 }}>
+<Box sx={{
+     mt: 2, mb: 2,
+     border: "1px solid #ccc",
+     borderRadius:2,
+     padding: 1
+     }}>
+
+    <Box sx={{
+        mt: 3,
+        ml:3,
+            mb: 1,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            width: '100%',
+        }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+            <BarraBusqueda
+                texto={filtro.filtroTexto || ""}
+                onChange={(value) =>
+                            setFiltros({
+                                ...filtro,
+                                filtroTexto: value
+                            })}
+                placeholder='Ingrese el nombre de un activo'
+            />
+        </Box>
+        <Box sx={{
+            mb: 1,
+            mr:6,
+            mt:1,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            width: '100%',
+            maxWidth:'150px',
+            flexShrink: 0,}}>
+            <BotonOrden
+                value={filtro.ordenDireccion}
+                onChange={(value) =>
+                            setFiltros({
+                                ...filtro,
+                                ordenDireccion: value
+                            })}                        
+            />
+            <Dropdown
+                none='Fecha de registro'
+                label="ordenar por"
+                opciones={ORDENES_COLUMNAS_PERMITIDOS.map((orden,index) => ({
+                    id: index,
+                    nombre: orden ||''
+                }))||[]}
+                value={ORDENES_COLUMNAS_PERMITIDOS.indexOf(filtro.ordenColumna || null)}
+                onChange={(value) =>
+                    setFiltros({
+                        ...filtro,
+                        ordenColumna: ORDENES_COLUMNAS_PERMITIDOS[value||0]
+                    })}/>
+        </Box>
+    </Box>
+
     {/* Mensaje de error */}
     {error && (
         <Typography
@@ -122,6 +185,7 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
         </Typography>
     )}
 
+    
     {/* Sección de los filtros */}
     <Box
         sx={{
@@ -134,6 +198,8 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
     >
         {/* Estados */}
         <Box sx={{ m: 1, minWidth: 200, flex: '1 1 200px' }}>
+            
+           
             <Dropdown
                 label="estado"
                 opciones={estados.map(estado => ({
@@ -196,6 +262,7 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
                 onChange={value => setFiltros({ ...filtro, idMarca: value })}
             />
         </Box>
+        
     </Box>
 </Box>
         </>

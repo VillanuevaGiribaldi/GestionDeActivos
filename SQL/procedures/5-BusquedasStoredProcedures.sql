@@ -35,7 +35,7 @@ BEGIN
     IF TRIM(pFiltroTexto) = '' THEN SET pFiltroTexto = NULL; END IF;
     IF TRIM(pAtributoClave) = '' THEN SET pAtributoClave = NULL; END IF;
     IF TRIM(pAtributoValor) = '' THEN SET pAtributoValor = NULL; END IF;
-    IF TRIM(pOrdenColumna) = '' THEN SET pOrdenColumna = NULL; END IF;
+    IF TRIM(pOrdenColumna) = '' OR pOrdenColumna IS NULL THEN SET pOrdenColumna = NULL; END IF;
     IF TRIM(pOrdenDireccion) = '' THEN SET pOrdenDireccion = NULL; END IF;
 
     -- =========================================================================

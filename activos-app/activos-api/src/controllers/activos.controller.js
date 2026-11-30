@@ -1,6 +1,17 @@
 import Activo from '../models/activos.models.js';
 import catchSQL45000 from '../utils/error.handler.js';
 
+const COLUMNAS_ORDEN_VALIDAS = [
+    'nombreActivo',
+    'numeroSerie',
+    'marca',
+    'tipo',
+    'estado',
+    'ubicacion',
+    'fechaRegistro'
+];
+const DIRECCIONES_ORDEN_VALIDAS = ['ASC', 'DESC'];
+
 const nuevoActivo = async (req, res) => {
     try {
         const idUsuario = req.usuario.id; // Del middleware authDefault
@@ -45,6 +56,18 @@ const getActivo = async (req, res) => {
 
 const listarActivos = async (req, res) => {
     try {
+
+        if (req.body.filtros?.ordenColumna && !COLUMNAS_ORDEN_VALIDAS.includes(req.body.filtros?.ordenColumna)) {
+            return res.status(400).json({
+                message: `Columna no válida. Valores permitidos: ${COLUMNAS_ORDEN_VALIDAS.join(', ')}`
+            });
+        }
+
+        if (req.body.filtros?.ordenDireccion && !DIRECCIONES_ORDEN_VALIDAS.includes(String(req.body.filtros?.ordenDireccion).toUpperCase())) {
+            return res.status(400).json({
+                message: "orden no válido. Valores permitidos: ASC, DESC"
+            });
+        }
         const result = await Activo.listarAvanzado(req.body.filtros);
         
         res.status(200).json({ 
