@@ -1,0 +1,5 @@
+FROM mysql:8.0
+
+COPY  SQL/database /docker-entrypoint-initdb.d
+COPY  SQL/procedures /docker-entrypoint-initdb.d
+COPY SQL/testing/6-InsertYPruebasCorregido.sql /docker-entrypoint-initdb.d

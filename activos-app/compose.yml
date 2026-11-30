@@ -5,6 +5,9 @@ services:
   activos-db:
     container_name: activos-db
     image: mysql:8.0     
+    ##build: 
+      ##context: ..
+      ##dockerfile: activos-app/activos-db/Dockerfile
     env_file:
       - .env.database
     volumes:

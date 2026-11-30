@@ -1,4 +1,4 @@
-export interface valorIdNombre {
+export type valorIdNombre = {
     id: number;
     nombre: string;
 }

@@ -5,7 +5,7 @@ import {
     MenuItem
 } from "@mui/material";
 
-import type { valorIdNombre } from "@/types/ValorIdNombre";
+import type { valorIdNombre } from "@/types/valorIdNombre.tsx";
 
 interface Props {
     label: string;
