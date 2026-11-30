@@ -105,8 +105,10 @@ CALL sp_nuevaPersona('Diego', 'Fernández', '33444555', 'Soporte de Infraestruct
 -- ==========================================
 -- FASE 6: USUARIOS
 -- ==========================================
-CALL sp_nuevoUsuario(@idJuan, 'jperez', 'contrasenia1', 'ADMIN_IT', 'A', @idUsuarioJuan);
-CALL sp_nuevoUsuario(@idMaria, 'mgomez', 'contrasenia2', 'USUARIO_VENTAS', 'A', @idUsuarioMaria);
+CALL sp_nuevoUsuario(@idJuan, 'jperez', 'contrasenia', 'ADMIN', 'A', @idUsuarioJuan);
+CALL sp_nuevoUsuario( @idCarlos, 'crodriguez', 'contrasenia', 'DEFAULT', 'A', @idUsuarioCarlos);
+
+CALL sp_nuevoUsuario(@idMaria, 'mgomez', 'contrasenia', 'VIEW', 'A', @idUsuarioMaria);
 
 -- ==========================================
 -- FASE 7: PROVEEDORES

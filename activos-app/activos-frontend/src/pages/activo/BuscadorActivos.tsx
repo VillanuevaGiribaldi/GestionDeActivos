@@ -19,8 +19,11 @@ export default function BuscadorActivos() {
         const inicial: FiltrosActivosAvanzado = {};
         const idMarca = searchParams.get('idMarca');
         const idTipo = searchParams.get('idTipo');
+        const idPersona = searchParams.get('idPersona');
         if (idMarca) inicial.idMarca = parseInt(idMarca);
         if (idTipo) inicial.idTipo = parseInt(idTipo);
+        if (idPersona) inicial.idPersona = parseInt(idPersona);
+
         return inicial;
     });
     //const navigate = useNavigate();

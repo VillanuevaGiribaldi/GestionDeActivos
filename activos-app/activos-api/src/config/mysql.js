@@ -17,7 +17,7 @@ const pool = mysql.createPool({
 const connectarMySQL = async () => {
     
     const maximosIntentos = 5
-    const espera = 1000
+    const espera = 3000
         
     for (let intentos = 0; intentos < maximosIntentos+1; intentos++) {
         try {

@@ -43,7 +43,7 @@ export default function Personas() {
     const navigate = useNavigate();
 
     const handleFilaClick = (idPersona: number) => {
-        navigate(`/activos?idPersona=${idPersona}`);
+        navigate(`/persona/${idPersona}`);
     };
 
     const fetchPersonas = async () => {

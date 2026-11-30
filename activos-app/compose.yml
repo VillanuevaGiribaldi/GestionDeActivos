@@ -4,10 +4,10 @@ volumes:
 services:
   activos-db:
     container_name: activos-db
-    image: mysql:8.0     
-    ##build: 
-      ##context: ..
-      ##dockerfile: activos-app/activos-db/Dockerfile
+    # image: mysql:8.0     
+    build: 
+      context: ..
+      dockerfile: activos-app/activos-db/Dockerfile
     env_file:
       - .env.database
     volumes:
@@ -15,12 +15,21 @@ services:
     ports:
       - 3306:3306
       - 33060:33060
+    healthcheck:
+      # Usa TCP (127.0.0.1): durante la inicialización MySQL corre sin red,
+      # así que el healthcheck solo pasa cuando los scripts ya terminaron.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 2s
   activos-api:
     container_name: activos-api
     build: 
       context: ./activos-api
     depends_on:
-      - activos-db
+      activos-db:
+        condition: service_healthy
     env_file:
       - .env.database
       - ./activos-api/.env

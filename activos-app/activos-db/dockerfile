@@ -1,5 +1,6 @@
 FROM mysql:8.0
 
+COPY activos-app/activos-db/charset.cnf /etc/mysql/conf.d/charset.cnf
 COPY  SQL/database /docker-entrypoint-initdb.d
 COPY  SQL/procedures /docker-entrypoint-initdb.d
 COPY SQL/testing/6-InsertYPruebasCorregido.sql /docker-entrypoint-initdb.d

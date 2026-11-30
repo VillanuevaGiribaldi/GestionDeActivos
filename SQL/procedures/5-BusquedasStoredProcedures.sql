@@ -342,15 +342,10 @@ CREATE VIEW vw_resumenInventario AS
         m.nombre, 
         a.modelo, 
         u.nombre, 
-        e.nombre;
-    
--- END//
+        e.nombre; //
 
-SELECT * FROM `vw_resumenInventario`;
+DELIMITER ;
 
-SELECT `tipoActivo`,marca, sum(`cantidadTotal`), sum(capitalInvertido) FROM vw_resumenInventario 
-GROUP BY `tipoActivo`,marca
-ORDER BY `tipoActivo` DESC;
 
 -- ===========================================  LISTAR MARCAS
 DROP PROCEDURE IF EXISTS sp_listarMarcas;

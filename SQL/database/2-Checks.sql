@@ -60,7 +60,8 @@ BEGIN
         CALL `sp_rutaUbicacion`(NEW.idUbicacion,NEW.nombre,NEW.idUbicacionPadre,vRutaNueva);
         SET NEW.ruta = vRutaNueva;
     -- END IF;
-END//
+END //
+DELIMITER ;
 
 DROP TRIGGER IF EXISTS trigg_in_rutaUbicacion;
 DELIMITER //
@@ -74,3 +75,4 @@ BEGIN
         SET NEW.ruta = vRutaNueva;
     -- END IF;
 END//
+DELIMITER ;
