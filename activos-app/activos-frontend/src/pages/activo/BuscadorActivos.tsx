@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 //import { useNavigate } from 'react-router-dom';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { buscarActivos } from '../../assets/services/busquedaService';
 import type { ActivoAvanzado } from '../../types/activoAvanzado';
 
@@ -10,37 +10,47 @@ import type { FiltrosActivosAvanzado } from '../../types/filtrosActivosAvanzado.
 import Filtros from '@/components/Filtros.tsx';
 
 export default function BuscadorActivos() {
+    const location = useLocation();
+
+    
     const [activos, setActivos] = useState<ActivoAvanzado[]>([]);
     const [cargando, setCargando] = useState(true);
     //const [textoBusqueda, setTextoBusqueda] = useState('');
     
     const [searchParams] = useSearchParams();
-    const [filtros, setFiltros] = useState<FiltrosActivosAvanzado>(() => {
-        const inicial: FiltrosActivosAvanzado = {};
-        const idMarca = searchParams.get('idMarca');
-        const idTipo = searchParams.get('idTipo');
-        const idPersona = searchParams.get('idPersona');
-        if (idMarca) inicial.idMarca = parseInt(idMarca);
-        if (idTipo) inicial.idTipo = parseInt(idTipo);
-        if (idPersona) inicial.idPersona = parseInt(idPersona);
+    // const [filtros, setFiltros] = useState<FiltrosActivosAvanzado>(() => ({
+    //   filtroTexto: "",
+    //   ...filtrosRecibidos  
+    // }))
+    console.log("buscador av:"+JSON.stringify(location.state?.filtros))
+    const [filtros, setFiltros] = useState<FiltrosActivosAvanzado>(() => ({
+        ...location.state?.filtros,
+        ...(searchParams.get('idMarca') && {
+            idMarca: Number(searchParams.get('idMarca'))
+        }),
+        ...(searchParams.get('idTipo') && {
+            idTipo: Number(searchParams.get('idTipo'))
+        }),
+        ...(searchParams.get('idPersona') && {
+            idPersona: Number(searchParams.get('idPersona'))
+        })
+    }));
 
-        return inicial;
-    });
     //const navigate = useNavigate();
     // Keep filters in sync if the URL changes while the page is already mounted
-    useEffect(() => {
-        const idMarca = searchParams.get('idMarca');
-        const idTipo = searchParams.get('idTipo');
-        setFiltros(prev => ({
-            ...prev,
-            idMarca: idMarca ? parseInt(idMarca) : undefined,
-            idTipo: idTipo ? parseInt(idTipo) : undefined,
-        }));
-    }, [searchParams]);
+    // useEffect(() => {
+    //     const idMarca = searchParams.get('idMarca');
+    //     const idTipo = searchParams.get('idTipo');
+    //     setFiltros(prev => ({
+    //         ...prev,
+    //         idMarca: idMarca ? parseInt(idMarca) : undefined,
+    //         idTipo: idTipo ? parseInt(idTipo) : undefined,
+    //     }));
+    // }, [searchParams]);
     // Efecto para buscar. Se dispara al montar o cuando el usuario tipea
     useEffect(() => {
-    let cancelado = false;
-
+        let cancelado = false;
+        
         const fetchActivos = async () => {
             setCargando(true);
             try {

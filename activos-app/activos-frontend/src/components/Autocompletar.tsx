@@ -3,7 +3,7 @@ import {
     TextField
 } from "@mui/material";
 
-import type { valorIdNombre } from "@/types/ValorIdNombre";
+import type { valorIdNombre } from "@/types/valorIdNombre";
 
 interface Props {
     label: string;

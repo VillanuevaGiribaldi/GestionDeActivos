@@ -19,6 +19,7 @@ import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import BlockIcon from '@mui/icons-material/Block';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import type { FiltrosActivosAvanzado } from '@/types/filtrosActivosAvanzado';
 
 export default function Marcas() {
     const [marcas, setMarcas] = useState<Marca[]>([]);
@@ -40,8 +41,15 @@ export default function Marcas() {
 
     const navigate = useNavigate();
 
-    const handleFilaClick = (idMarca: number) => {
-        navigate(`/activos?idMarca=${idMarca}`);
+    const handleFilaClick = (idMarca: number ) => {
+        //navigate(`/activos?idMarca=${idMarca}`);
+        const filtros: FiltrosActivosAvanzado = {
+            idMarca: idMarca
+        };
+
+        navigate("/activos", {
+            state: { filtros }
+        });
     };
 
     const fetchMarcas = async () => {

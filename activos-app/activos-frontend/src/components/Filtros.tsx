@@ -32,7 +32,7 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
 
     const [error, setError] = useState<string | null>(null);
 
-
+    console.log("Filtros:"+JSON.stringify(filtro))
     const fetchEstados = async () => {
             //setCargando(true);
             try {
