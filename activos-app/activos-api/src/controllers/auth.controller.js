@@ -58,7 +58,7 @@ const login = async (req,res) => {
 const authAdmin = async (req, res, next) => {
     try {
         const decoded = jwt.verify(req.headers.authorization.split(" ")[1], process.env.JWT_SECRET || 'secreto_de_prueba_temporal');
-        if (decoded.rol !== 'ADMIN') {
+        if (decoded.rol !== 'ADMIN_IT') {
             console.log(decoded)
             return res.status(403).json({ message: "No tiene permiso para realizar esta accion. Se requiere rol de Administrador." });
         }

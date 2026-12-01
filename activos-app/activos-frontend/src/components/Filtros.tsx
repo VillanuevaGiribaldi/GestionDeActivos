@@ -12,7 +12,7 @@ import type { Ubicacion } from "@/types/ubicacion";
 import type { Marca } from "@/types/marca";
 import { listarTipos } from "@/assets/services/tipoService";
 import { listarPersonas } from "@/assets/services/personaService";
-import { getUbicaciones } from "@/assets/services/ubicacionService";
+import { listarUbicaciones } from "@/assets/services/ubicacionService";
 import { listarMarcas } from "@/assets/services/marcaService";
 import BarraBusqueda from "./BarraBusquedaTexto";
 import BotonOrden from "./BotonOrden";
@@ -78,7 +78,7 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
 
         const fetchUbicaciones = async () => {
             try {
-                const respuesta = await getUbicaciones();
+                const respuesta = await listarUbicaciones();
                 if (respuesta.error) {
                     setError(respuesta.error);
                 } else {

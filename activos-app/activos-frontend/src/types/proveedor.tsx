@@ -1,10 +1,10 @@
 export interface Proveedor {
     idProveedor: number;
     nombre: string;
-    direccion: string;
-    telefono: string;
-    mail: string;
-    descripcion: string;
+    direccion: string | null;
+    telefono: string | null;
+    mail: string | null;
+    descripcion: string | null;
     estado: string;
 }
 export interface DetalleItemProveedor {
