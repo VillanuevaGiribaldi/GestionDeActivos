@@ -250,7 +250,7 @@ ALTER TABLE Personas
 MODIFY COLUMN dni VARCHAR(45) NOT NULL;
 
 ALTER TABLE `Usuarios` 
-	CHANGE `rol` `permisos` ENUM('VIEW','DEFAULT','ADMIN') NOT NULL ;
+	CHANGE `rol` `rol` ENUM('VIEW','DEFAULT','ADMIN') NOT NULL ;
 
-UPDATE `Usuarios` SET rol='ADMIN'
-
+UPDATE `Usuarios` SET rol='DEFAULT'
+	where idUsuario=3;

@@ -25,3 +25,63 @@ export const getUsuarioPersona = (id: number) => {
         method: "GET"
     });
 }
+
+export interface NuevoUsuarioPayload {
+    idPersona: number;
+    username: string;
+    password: string;
+    rol: string;
+    estado?: string;
+}
+
+export interface ModificarUsuarioPayload {
+    idPersona: number;
+    username: string;
+    password?: string;
+    rol: string;
+}
+
+export const crearUsuario = (datos: NuevoUsuarioPayload) => {
+    return apiRequest<apiResponse<unknown>>(`/usuario/nuevo`, {
+        method: "POST",
+        body: JSON.stringify({
+            usuario: {
+                ...datos,
+                estado: datos.estado || "A",
+            },
+        }),
+    });
+};
+
+export const modificarUsuario = (idUsuario: number, datos: ModificarUsuarioPayload) => {
+    const payloadUsuario: Record<string, unknown> = {
+        idUsuario,
+        idPersona: datos.idPersona,
+        username: datos.username,
+        rol: datos.rol,
+    };
+
+    // Solo enviamos password si el administrador escribió una nueva
+    if (datos.password && datos.password.trim() !== "") {
+        payloadUsuario.password = datos.password;
+    }
+
+    return apiRequest<apiResponse<unknown>>(`/usuario/${idUsuario}`, {
+        method: "PUT",
+        body: JSON.stringify({
+            usuario: payloadUsuario,
+        }),
+    });
+};
+
+export const bajaUsuario = (idUsuario: number) => {
+    return apiRequest<apiResponse<unknown>>(`/usuario/${idUsuario}`, {
+        method: "DELETE",
+    });
+};
+
+export const altaUsuario = (idUsuario: number) => {
+    return apiRequest<apiResponse<unknown>>(`/usuario/${idUsuario}/alta`, {
+        method: "PUT",
+    });
+};

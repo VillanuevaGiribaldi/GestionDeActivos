@@ -3,9 +3,9 @@ export interface Factura {
     fecha: string;
     monto: number;
     moneda: string;
-    numero: string;
+    numero: string | null;
     ruta: string | null;
     estado: string;
-    idProveedor: number;
+    idProveedor: number | null;
     nombreProveedor: string | null;
 }
