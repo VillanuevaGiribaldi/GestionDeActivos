@@ -13,7 +13,8 @@ import {
     TableHead, TableRow, Paper, Chip,
     Button, IconButton, Tooltip, Dialog, DialogTitle,
     DialogContent, DialogContentText, DialogActions,
-    TextField, Alert
+    TextField, Alert,
+    Box
 } from "@mui/material";
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
@@ -302,25 +303,27 @@ export default function Marcas() {
                     </DialogTitle>
                     <DialogContent className="space-y-4 !pt-2">
                         {errorForm && <Alert severity="error">{errorForm}</Alert>}
-
-                        <TextField
-                            label="Nombre"
-                            fullWidth
-                            required
-                            autoFocus
-                            value={nombre}
-                            onChange={(e) => setNombre(e.target.value)}
-                            placeholder="Ej: ASUS"
-                        />
-                        <TextField
-                            label="Descripción"
-                            fullWidth
-                            multiline
-                            rows={2}
-                            value={descripcion}
-                            onChange={(e) => setDescripcion(e.target.value)}
-                            placeholder="Ej: Fabricante de hardware y notebooks"
-                        />
+                        <Box sx={{m:1}}>
+                            <TextField
+                                label="Nombre"
+                                fullWidth
+                                required
+                                autoFocus
+                                value={nombre}
+                                onChange={(e) => setNombre(e.target.value)}
+                                placeholder="Ej: ASUS"
+                            />
+                            <TextField
+                                label="Descripción"
+                                fullWidth
+                                multiline
+                                rows={2}
+                                value={descripcion}
+                                onChange={(e) => setDescripcion(e.target.value)}
+                                placeholder="Ej: Fabricante de hardware y notebooks"
+                                sx={{mt:1}}
+                            />
+                        </Box>
                     </DialogContent>
                     <DialogActions className="px-6 pb-4">
                         <Button onClick={handleCerrarModal} disabled={guardando}>

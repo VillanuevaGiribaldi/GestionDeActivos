@@ -105,10 +105,10 @@ CALL sp_nuevaPersona('Diego', 'Fernández', '33444555', 'Soporte de Infraestruct
 -- ==========================================
 -- FASE 6: USUARIOS
 -- ==========================================
-CALL sp_nuevoUsuario(@idJuan, 'jperez', 'contrasenia', 'ADMIN', 'A', @idUsuarioJuan);
-CALL sp_nuevoUsuario( @idCarlos, 'crodriguez', 'contrasenia', 'DEFAULT', 'A', @idUsuarioCarlos);
+CALL sp_nuevoUsuario(@idJuan, 'jperez', '$2b$10$iVeHflhWGuXlUZ3aIiUCi.Wnxe8UQHSRBM9f5LBFXXlTdEHD9NbAm', 'ADMIN', 'A', @idUsuarioJuan);
+CALL sp_nuevoUsuario( @idCarlos, 'crodriguez', '$2b$10$iVeHflhWGuXlUZ3aIiUCi.Wnxe8UQHSRBM9f5LBFXXlTdEHD9NbAm', 'DEFAULT', 'A', @idUsuarioCarlos);
 
-CALL sp_nuevoUsuario(@idMaria, 'mgomez', 'contrasenia', 'VIEW', 'A', @idUsuarioMaria);
+CALL sp_nuevoUsuario(@idMaria, 'mgomez', '$2b$10$iVeHflhWGuXlUZ3aIiUCi.Wnxe8UQHSRBM9f5LBFXXlTdEHD9NbAm', 'VIEW', 'A', @idUsuarioMaria);
 
 -- ==========================================
 -- FASE 7: PROVEEDORES
@@ -136,7 +136,36 @@ CALL sp_nuevaFactura(
 -- FASE 9: ACTIVOS
 -- ==========================================
 SET @idActivoGenerado = NULL;
-
+CALL sp_nuevoActivo(
+    1, 1, 2, 4, 1,
+    2, NULL, NULL, 'PC-IT-001',
+    JSON_OBJECT(CAST(6 AS CHAR), 'Windows 10', CAST(7 AS CHAR), '192.168.1.101'),
+    1000.00, 'DELL-PC-002', 'OptiPlex 7090', @idActivoGenerado
+);
+CALL sp_nuevoActivo(
+    1, 1, 1, 4, 1,
+    2, NULL, NULL, 'PC-IT-001',
+    JSON_OBJECT(CAST(6 AS CHAR), 'Windows 10', CAST(7 AS CHAR), '192.168.1.101'),
+    1000.00, 'DELL-PC-003', 'OptiPlex 7090', @idActivoGenerado
+);
+CALL sp_nuevoActivo(
+    1, 1, 1, 4, 1,
+    2, NULL, NULL, 'PC-IT-001',
+    JSON_OBJECT(CAST(6 AS CHAR), 'Windows 10', CAST(7 AS CHAR), '192.168.1.101'),
+    1000.00, 'DELL-PC-005', 'OptiPlex 7090', @idActivoGenerado
+);
+CALL sp_nuevoActivo(
+    1, 1, 4, 4, 1,
+    2, NULL, NULL, 'PC-IT-001',
+    JSON_OBJECT(CAST(6 AS CHAR), 'Windows 10', CAST(7 AS CHAR), '192.168.1.101'),
+    1000.00, 'DELL-PC-006', 'OptiPlex 7090', @idActivoGenerado
+);
+CALL sp_nuevoActivo(
+    1, 1, 4, 4, 1,
+    2, NULL, NULL, 'PC-IT-001',
+    JSON_OBJECT(CAST(6 AS CHAR), 'Windows 10', CAST(7 AS CHAR), '192.168.1.101'),
+    1000.00, 'DELL-PC-007', 'OptiPlex 7090', @idActivoGenerado
+);
 -- 5 PCs de la factura @idFacturaPC
 CALL sp_nuevoActivo(
     @idUsuarioJuan, @idMarcaDell, @idOficinaIT, @idTipoPC, @idEstOperativo,

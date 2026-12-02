@@ -13,12 +13,14 @@ import {
     TableHead, TableRow, Paper, Chip,
     Button, IconButton, Tooltip, Dialog, DialogTitle,
     DialogContent, DialogContentText, DialogActions,
-    TextField, MenuItem, Alert
+    TextField, MenuItem, Alert,
+    Box
 } from "@mui/material";
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import BlockIcon from '@mui/icons-material/Block';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import type { FiltrosActivosAvanzado } from '@/types/filtrosActivosAvanzado';
 
 export default function Ubicaciones() {
     const [ubicaciones, setUbicaciones] = useState<Ubicacion[]>([]);
@@ -42,7 +44,14 @@ export default function Ubicaciones() {
     const navigate = useNavigate();
 
     const handleFilaClick = (idUbicacion: number) => {
-        navigate(`/activos?idUbicacion=${idUbicacion}`);
+        //navigate(`/activos?idUbicacion=${idUbicacion}`);
+        const filtros: FiltrosActivosAvanzado = {
+                    idUbicacion: idUbicacion
+                };
+        
+                navigate("/activos", {
+                    state: { filtros }
+                });
     };
 
     const fetchUbicaciones = async () => {
@@ -316,7 +325,8 @@ export default function Ubicaciones() {
                     </DialogTitle>
                     <DialogContent className="space-y-4 !pt-2">
                         {errorForm && <Alert severity="error">{errorForm}</Alert>}
-
+                        <Box sx={{m:1}}>
+                        
                         <TextField
                             label="Nombre"
                             fullWidth
@@ -334,6 +344,7 @@ export default function Ubicaciones() {
                             value={idPadreSeleccionado}
                             onChange={(e) => setIdPadreSeleccionado(e.target.value)}
                             helperText="Déjalo vacío si es una sede o edificio principal"
+                            sx={{mt:1}}
                         >
                             <MenuItem value="">
                                 <em>Ninguna (Ubicación raíz)</em>
@@ -356,7 +367,10 @@ export default function Ubicaciones() {
                             value={descripcion}
                             onChange={(e) => setDescripcion(e.target.value)}
                             placeholder="Ej: Rack de switches en primer piso"
+                            sx={{mt:1}}
                         />
+                        </Box>
+
                     </DialogContent>
                     <DialogActions className="px-6 pb-4">
                         <Button onClick={handleCerrarModal} disabled={guardando}>

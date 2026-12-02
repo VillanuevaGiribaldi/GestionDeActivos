@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ActivosResumen } from '../types/activosResumen';
 import Resumen from '../components/Resumen';
-import Header from '../components/Header';
 
 import { getResumen } from '../assets/services/resumenService';
 
@@ -31,15 +30,7 @@ function Main() {
         fetchResumen();
     }, []);
 
-    const columnLabels: Record<string, string> = {
-        idActivo: "ID",
-        nombre: "Nombre",
-        marca: "Marca",
-        modelo: "Modelo",
-        tipoActivo: "Tipo de activo",
-        precio: "Precio",
-        estado: "Estado" 
-    };
+
     
     // Vista de Carga
     if (cargandoResumen) {
@@ -74,7 +65,10 @@ function Main() {
                 
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 overflow-hidden">
                     
-                    <Resumen data={dataResumen} labels={columnLabels} />
+                    <Resumen 
+                        data={dataResumen} 
+                        onChange={setDataResumen}
+                    />
                 </div>
             </div>
         </div>

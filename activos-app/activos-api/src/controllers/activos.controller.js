@@ -147,14 +147,29 @@ const bajaActivo = async (req, res) => {
     }
 }
 const resumenActivos =async (req,res) => {
+
     try {
-        const result = await Activo.resumenActivos()
+
+        const agrupar = req.query.agrupar
+            ? String(req.query.agrupar).split(',').map(c => c.trim())
+            : [];
+
+        const invalidas = agrupar.filter(c => !Activo.COLUMNAS_RESUMEN.includes(c));
+        if (invalidas.length > 0) {
+            return res.status(400).json({
+                message: `Columnas de agrupación no válidas: ${invalidas.join(', ')}`,
+                error: `Permitidas: ${Activo.COLUMNAS_RESUMEN.join(', ')}`
+            });
+        }
+
+        const result = await Activo.resumenActivos(agrupar)
         res.status(200).json({ 
             message: "Operación exitosa",
             data: result
         });
     } catch (error) {
         catchSQL45000(res, error, "No se pudo obtener el resumen de activos")
+        console.log(error)
         if (!res.headersSent) res.status(500).json({ message: "Error interno al obtener el resumen de activos" });
     }
 }

@@ -323,10 +323,14 @@ DELIMITER //
 CREATE VIEW vw_resumenInventario AS
     SELECT 
         t.nombre AS tipoActivo,
+        t.`idTipo`,
         m.nombre AS marca,
+        m.`idMarca`,
         COALESCE(a.modelo, 'Genérico / Sin Especificar') AS modelo,
         u.nombre AS ubicacion,
+        u.`idUbicacion`,
         e.nombre AS estado,
+        e.`idEstado`,
         -- Cálculos de agrupación
         COUNT(a.idActivo) AS cantidadTotal,
         SUM(a.precioUnitario) AS capitalInvertido
@@ -334,15 +338,55 @@ CREATE VIEW vw_resumenInventario AS
     FROM Activos a
     INNER JOIN Tipos t ON a.idTipo = t.idTipo
     INNER JOIN Marcas m ON a.idMarca = m.idMarca
-    INNER JOIN Ubicaciones u ON a.idUbicacion = u.idUbicacion
+    INNER JOIN Ubicaciones u ON a.idUbicacion = u.idUbicacion 
     INNER JOIN Estados e ON a.idEstado = e.idEstado
     -- La agrupación define qué se considera un "equipo idéntico"
     GROUP BY 
         t.nombre, 
         m.nombre, 
         a.modelo, 
-        u.nombre, 
+        u.`idUbicacion`, 
         e.nombre; //
+DROP VIEW IF EXISTS vw_resumenInventario;
+
+CREATE VIEW vw_resumenInventario AS
+WITH RECURSIVE UbicacionRaiz AS (
+    -- Caso base: las raíces son su propia raíz
+    SELECT idUbicacion, idUbicacion AS idRaiz
+    FROM Ubicaciones
+    WHERE idUbicacionPadre IS NULL
+
+    UNION ALL
+    -- Cada hijo hereda la raíz de su padre
+    SELECT u.idUbicacion, ur.idRaiz
+    FROM Ubicaciones u
+    INNER JOIN UbicacionRaiz ur ON u.idUbicacionPadre = ur.idUbicacion
+)
+SELECT
+    t.nombre AS tipoActivo,
+    t.`idTipo`,
+    m.nombre AS marca,
+    m.`idMarca`,
+    COALESCE(a.modelo, 'Genérico / Sin Especificar') AS modelo,
+    raiz.nombre AS ubicacion,          -- ahora es la ubicación raíz
+    raiz.`idUbicacion`,
+    e.nombre AS estado,
+    e.`idEstado`,
+    COUNT(a.idActivo) AS cantidadTotal,
+    SUM(a.precioUnitario) AS capitalInvertido
+FROM Activos a
+INNER JOIN Tipos t ON a.idTipo = t.idTipo
+INNER JOIN Marcas m ON a.idMarca = m.idMarca
+INNER JOIN Estados e ON a.idEstado = e.idEstado
+INNER JOIN UbicacionRaiz ur ON ur.idUbicacion = a.idUbicacion
+INNER JOIN Ubicaciones raiz ON raiz.idUbicacion = ur.idRaiz
+GROUP BY
+    t.nombre,
+    m.nombre,
+    a.modelo,
+    raiz.idUbicacion,
+    raiz.nombre,
+    e.nombre; //
 
 DELIMITER ;
 

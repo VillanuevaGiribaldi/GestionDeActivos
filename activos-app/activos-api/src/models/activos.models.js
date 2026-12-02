@@ -1,6 +1,7 @@
 import { pool } from "../config/mysql.js";
 
 class Activo {
+    static COLUMNAS_RESUMEN = ['tipoActivo', 'marca', 'modelo', 'ubicacion', 'estado'];
     constructor({ 
         idActivo, idMarca, idUbicacion, idTipo, idEstado, 
         idFactura, idPersona, compone, nombre, fechaRegistro, 
@@ -146,11 +147,29 @@ class Activo {
         );
         return result[0][0]; 
     }
-    static async resumenActivos(){
-        const result = await pool.execute(
-            `SELECT * FROM vw_resumenInventario;`
-        );
-        return result[0];
+    static async resumenActivos(agrupar = []) {
+        // Solo dejamos pasar columnas de la whitelist y sin repetir
+        let columnas = [...new Set(agrupar)].filter(c => Activo.COLUMNAS_RESUMEN.includes(c));
+
+        // Sin agrupación indicada: comportamiento actual (todas las columnas)
+        if (columnas.length === 0) columnas = Activo.COLUMNAS_RESUMEN;
+
+        const lista = columnas.map(c => `\`${c}\``).join(', ');
+        
+        var sql = `
+            SELECT ${lista},
+                   CAST(SUM(cantidadTotal) AS UNSIGNED) AS cantidadTotal,
+                   SUM(capitalInvertido) AS capitalInvertido
+            FROM vw_resumenInventario
+            GROUP BY ${lista}
+            ORDER BY ${lista};
+        `;
+        if (columnas.length === 5) sql = `
+            SELECT *
+            FROM vw_resumenInventario;
+        `;
+        const [rows] = await pool.query(sql);
+        return rows;
     }
 }
 

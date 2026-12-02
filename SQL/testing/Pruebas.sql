@@ -440,4 +440,6 @@ SELECT
     LEFT JOIN `Usuarios` u on u.`idPersona` = p.`idPersona`
     WHERE u.`idPersona` = 9
 
-    call `sp_detalleProveedor`(1,NULL,NULL,NULL)
+    call `sp_detalleProveedor`(1,NULL,NULL,NULL);
+
+    SELECT `tipoActivo`,SUM(`cantidadTotal`),SUM(`capitalInvertido`) FROM vw_resumenInventario GROUP BY `tipoActivo`;
