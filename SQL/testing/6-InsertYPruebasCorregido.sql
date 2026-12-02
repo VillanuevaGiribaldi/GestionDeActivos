@@ -256,20 +256,20 @@ CALL sp_nuevoActivo(
 -- ==========================================
 -- FASE 10: COMPONENTES DE PCs
 -- ==========================================
-CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaIT, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-IT-001'), 'RAM-PC001-01', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC001-01', 'ValueRAM', @idActivoGenerado);
-CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaIT, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-IT-001'), 'RAM-PC001-02', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC001-02', 'ValueRAM', @idActivoGenerado);
+CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaIT, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-IT-001' LIMIT 1), 'RAM-PC001-01', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC001-01', 'ValueRAM', @idActivoGenerado);
+CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaIT, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-IT-001' LIMIT 1), 'RAM-PC001-02', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC001-02', 'ValueRAM', @idActivoGenerado);
 
-CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaIT, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-IT-002'), 'RAM-PC002-01', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC002-01', 'ValueRAM', @idActivoGenerado);
-CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaIT, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-IT-002'), 'RAM-PC002-02', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC002-02', 'ValueRAM', @idActivoGenerado);
+CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaIT, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-IT-002' LIMIT 1), 'RAM-PC002-01', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC002-01', 'ValueRAM', @idActivoGenerado);
+CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaIT, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-IT-002' LIMIT 1), 'RAM-PC002-02', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC002-02', 'ValueRAM', @idActivoGenerado);
 
-CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaVentas, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-VT-001'), 'RAM-PC003-01', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC003-01', 'ValueRAM', @idActivoGenerado);
-CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaVentas, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-VT-001'), 'RAM-PC003-02', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC003-02', 'ValueRAM', @idActivoGenerado);
+CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaVentas, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-VT-001'LIMIT 1), 'RAM-PC003-01', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC003-01', 'ValueRAM', @idActivoGenerado);
+CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaVentas, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-VT-001' LIMIT 1), 'RAM-PC003-02', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC003-02', 'ValueRAM', @idActivoGenerado);
 
-CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaVentas, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-VT-002'), 'RAM-PC004-01', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC004-01', 'ValueRAM', @idActivoGenerado);
-CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaVentas, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-VT-002'), 'RAM-PC004-02', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC004-02', 'ValueRAM', @idActivoGenerado);
+CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaVentas, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-VT-002' LIMIT 1), 'RAM-PC004-01', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC004-01', 'ValueRAM', @idActivoGenerado);
+CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idOficinaVentas, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-VT-002' LIMIT 1), 'RAM-PC004-02', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC004-02', 'ValueRAM', @idActivoGenerado);
 
-CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idSedeCentral, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-SC-001'), 'RAM-PC005-01', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC005-01', 'ValueRAM', @idActivoGenerado);
-CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idSedeCentral, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-SC-001'), 'RAM-PC005-02', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC005-02', 'ValueRAM', @idActivoGenerado);
+CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idSedeCentral, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-SC-001' LIMIT 1), 'RAM-PC005-01', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC005-01', 'ValueRAM', @idActivoGenerado);
+CALL sp_nuevoActivo(@idUsuarioJuan, @idMarcaKingston, @idSedeCentral, @idTipoRAM, @idEstOperativo, NULL, NULL, (SELECT idActivo FROM Activos WHERE nombre='PC-SC-001' LIMIT 1), 'RAM-PC005-02', JSON_OBJECT(CAST(@idAtrRAM_Tamano AS CHAR), '4GB'), 50.00, 'KIN-RAM-PC005-02', 'ValueRAM', @idActivoGenerado);
 
 -- ==========================================
 -- FASE 11: ACTIVOS PARA PRUEBA DE BUSCADOR
@@ -354,3 +354,29 @@ CALL sp_nuevoActivo(
     JSON_OBJECT(CAST(@idAtrDIS_Capacidad AS CHAR), '1TB', CAST(@idAtrDIS_Tecnologia AS CHAR), 'NVMe'),
     100.00, 'SEA-SSD-1TBq', 'FireCudaq', @idActivoGenerado
 );
+
+UPDATE Activos SET fechaRegistro = '2026-11-02' WHERE idActivo = 1;
+UPDATE Activos SET fechaRegistro = '2026-11-04' WHERE idActivo = 2;
+UPDATE Activos SET fechaRegistro = '2026-11-07' WHERE idActivo = 3;
+UPDATE Activos SET fechaRegistro = '2026-11-09' WHERE idActivo = 4;
+UPDATE Activos SET fechaRegistro = '2026-11-11' WHERE idActivo = 5;
+UPDATE Activos SET fechaRegistro = '2026-11-13' WHERE idActivo = 6;
+UPDATE Activos SET fechaRegistro = '2026-11-16' WHERE idActivo = 7;
+UPDATE Activos SET fechaRegistro = '2026-11-18' WHERE idActivo = 8;
+UPDATE Activos SET fechaRegistro = '2026-11-20' WHERE idActivo = 9;
+UPDATE Activos SET fechaRegistro = '2026-11-23' WHERE idActivo = 10;
+UPDATE Activos SET fechaRegistro = '2026-11-26' WHERE idActivo = 11;
+UPDATE Activos SET fechaRegistro = '2026-11-29' WHERE idActivo = 12;
+
+UPDATE Historial SET fecha = '2026-11-02' WHERE idHistorial = 1;
+UPDATE Historial SET fecha = '2026-11-04' WHERE idHistorial = 2;
+UPDATE Historial SET fecha = '2026-11-07' WHERE idHistorial = 3;
+UPDATE Historial SET fecha = '2026-11-09' WHERE idHistorial = 4;
+UPDATE Historial SET fecha = '2026-11-11' WHERE idHistorial = 5;
+UPDATE Historial SET fecha = '2026-11-13' WHERE idHistorial = 6;
+UPDATE Historial SET fecha = '2026-11-16' WHERE idHistorial = 7;
+UPDATE Historial SET fecha = '2026-11-18' WHERE idHistorial = 8;
+UPDATE Historial SET fecha = '2026-11-20' WHERE idHistorial = 9;
+UPDATE Historial SET fecha = '2026-11-23' WHERE idHistorial = 10;
+UPDATE Historial SET fecha = '2026-11-26' WHERE idHistorial = 11;
+UPDATE Historial SET fecha = '2026-11-29' WHERE idHistorial = 12;

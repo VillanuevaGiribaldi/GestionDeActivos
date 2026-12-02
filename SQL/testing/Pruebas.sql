@@ -10,6 +10,7 @@ select * from `Personas`;
 SELECT * FROM `Facturas`;
 SELECT * FROM `Valores` WHERE `idAtributo`=7;
 SELECT * from `Historial` ORDER BY fecha DESC;
+SELECT * FROM `Atributos` WHERE `idTipo`=4
     
 -- Probando sp_nuevoActivo
 CALL sp_nuevoActivo(
@@ -443,3 +444,5 @@ SELECT
     call `sp_detalleProveedor`(1,NULL,NULL,NULL);
 
     SELECT `tipoActivo`,SUM(`cantidadTotal`),SUM(`capitalInvertido`) FROM vw_resumenInventario GROUP BY `tipoActivo`;
+
+    select * from `vw_resumenInventario`;
