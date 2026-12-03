@@ -31,6 +31,9 @@ export interface Activo {
     estado: string;
     idEstado: number;
     personaAsignada: string | null;
+    idPersona?: number | null;
+    idFactura?: number | null;
+    compone?: number | null;
     valores: Valor[];
     componentes: Componente[];
 }

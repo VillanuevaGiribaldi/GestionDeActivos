@@ -1,7 +1,7 @@
 import app from "./app.js";
 import { connectarMySQL } from "./config/mysql.js";
 import {setTimeout} from 'node:timers/promises';
-
+import {inicializarDemo} from "./config/demo.js"
 const startServer = async () => {
         
         try {
@@ -17,6 +17,11 @@ const startServer = async () => {
         } catch (error) { 
             console.log(error)
         }
-    
+    if (false){
+        console.log("iniciando valores de ejemplo")
+
+        
+        inicializarDemo()
+    }
 }
 startServer();

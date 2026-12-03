@@ -8,6 +8,7 @@ const theme = createTheme({
                 size: "small",
             },
         },
+        
         MuiTableRow: {
             styleOverrides: {
                 root: {
@@ -21,6 +22,13 @@ const theme = createTheme({
                         outline: "2px solid #0D47A1",
                         outlineOffset: "-2px",
                     },
+                },
+            },
+        },
+        MuiTextField: {
+            styleOverrides: {
+                root: {
+                    marginTop: 8, // equivalente a mt: 1
                 },
             },
         },

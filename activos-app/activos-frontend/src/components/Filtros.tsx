@@ -198,8 +198,6 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
     >
         {/* Estados */}
         <Box sx={{ m: 1, minWidth: 200, flex: '1 1 200px' }}>
-            
-           
             <Dropdown
                 label="estado"
                 opciones={estados.map(estado => ({

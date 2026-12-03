@@ -1,10 +1,24 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+    Button, IconButton, Tooltip, Dialog, DialogTitle,
+    DialogContent, DialogActions, TextField, MenuItem, Alert
+} from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
+import BlockIcon from "@mui/icons-material/Block";
 import type { Activo, Componente, Valor } from "../../types/activo.tsx";
+import type { Estado } from "../../types/estado.tsx";
 import "../../styles/Activo.css";
-import { getActivo } from "../../assets/services/activoService.tsx";
+import {
+    getActivo,
+    modificarValorActivo,
+    bajaActivo,
+} from "../../assets/services/activoService.tsx";
+import { getEstados } from "../../assets/services/estadoService.tsx";
 import GaleriaImagenes from "../../components/GaleriaImagenes.tsx";
 import HistorialActivo from "../../components/HistorialActivo.tsx";
+import ModalActivo from "../../components/ModalActivo.tsx";
+
 /* ---------- helpers ---------- */
 
 const formatearFecha = (iso: string) =>
@@ -42,7 +56,7 @@ function Campo({ etiqueta, children }: { etiqueta: string; children: React.React
 }
 
 function Ubicacion({ ruta }: { ruta: string }) {
-    const partes = ruta?.split(" > ");
+    const partes = ruta?.split(" > ") || [];
     return (
         <span className="breadcrumb">
             {partes.map((parte, i) => (
@@ -55,7 +69,13 @@ function Ubicacion({ ruta }: { ruta: string }) {
     );
 }
 
-function ListaValores({ valores }: { valores: Valor[] }) {
+function ListaValores({
+    valores,
+    onEditarValor,
+}: {
+    valores: Valor[];
+    onEditarValor: (v: Valor) => void;
+}) {
     if (valores.length === 0) {
         return <p className="vacio">Este activo no tiene atributos cargados.</p>;
     }
@@ -63,7 +83,18 @@ function ListaValores({ valores }: { valores: Valor[] }) {
         <dl className="grid-campos">
             {valores.map((v) => (
                 <Campo key={v.idAtributo} etiqueta={v.Atributo}>
-                    {v.valor ?? <span className="vacio">—</span>}
+                    <span className="inline-flex items-center gap-1">
+                        {v.valor ?? <span className="vacio">—</span>}
+                        <Tooltip title={`Editar ${v.Atributo}`}>
+                            <IconButton
+                                size="small"
+                                color="primary"
+                                onClick={() => onEditarValor(v)}
+                            >
+                                <EditIcon sx={{ fontSize: 15 }} />
+                            </IconButton>
+                        </Tooltip>
+                    </span>
                 </Campo>
             ))}
         </dl>
@@ -122,48 +153,129 @@ export default function ActivoPage() {
     const navigate = useNavigate();
 
     const [activo, setActivo] = useState<Activo | null>(null);
+    const [estados, setEstados] = useState<Estado[]>([]);
     const [error, setError] = useState("");
     const [cargando, setCargando] = useState(true);
+    const [recargaHistorial, setRecargaHistorial] = useState(0);
+
+    // Modal Editar Activo
+    const [modalEditarAbierto, setModalEditarAbierto] = useState(false);
+
+    // Modal Editar Valor de Atributo
+    const [valorEditando, setValorEditando] = useState<Valor | null>(null);
+    const [nuevoValorTexto, setNuevoValorTexto] = useState("");
+    const [guardandoValor, setGuardandoValor] = useState(false);
+    const [errorValor, setErrorValor] = useState<string | null>(null);
+
+    // Modal Baja Lógica
+    const [modalBajaAbierto, setModalBajaAbierto] = useState(false);
+    const [idEstadoBaja, setIdEstadoBaja] = useState("");
+    const [comentarioBaja, setComentarioBaja] = useState("");
+    const [procesandoBaja, setProcesandoBaja] = useState(false);
+    const [errorBaja, setErrorBaja] = useState<string | null>(null);
+
+    const cargar = useCallback(async () => {
+        setCargando(true);
+        setError("");
+        try {
+            if (!id) throw new Error("ID inexistente");
+
+            const [response, resEstados] = await Promise.all([
+                getActivo(parseInt(id, 10)),
+                getEstados({ estado: "A" }),
+            ]);
+
+            if (response.error) {
+                setError(response.error);
+            } else {
+                setActivo(response.data as Activo);
+            }
+
+            if (!resEstados.error) {
+                setEstados((resEstados as any).estados || resEstados.data || []);
+            }
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Error desconocido");
+        } finally {
+            setCargando(false);
+        }
+    }, [id]);
 
     useEffect(() => {
-        const controller = new AbortController();
+        cargar();
+    }, [cargar]);
 
-        async function cargar() {
-            setCargando(true);
-            setError("");
-            try {
-                if(!id){
-                    throw new Error("id inexistente")
-                }
-                const response = await getActivo(parseInt(id)) /*= await fetch(`/api/activo/${id}`, {
-                    headers: { Authorization: `Bearer ${getToken()}` },
-                    signal: controller.signal,
-                });
+    // --- Editar Atributo ---
+    const handleAbrirEditarValor = (v: Valor) => {
+        setValorEditando(v);
+        setNuevoValorTexto(v.valor ?? "");
+        setErrorValor(null);
+    };
 
-                if (response.status === 401) {
-                    removeToken();
-                    navigate("/login", { replace: true });
-                    return;
-                }*/
+    const handleGuardarValor = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!activo || !valorEditando) return;
+        setGuardandoValor(true);
+        setErrorValor(null);
 
-                const data =  response.data;
-                
-                setActivo((data as Activo));
-            } catch (error) {
-                if (error instanceof Error) {
-                    console.log(`${error.name}: ${error.message}`);
-                    setError(error.name);
-                } else {
-                    setError("Error desconocido");
-                }
-            } finally {
-                if (!controller.signal.aborted) setCargando(false);
+        try {
+            const res = await modificarValorActivo(
+                activo.idActivo,
+                valorEditando.idAtributo,
+                nuevoValorTexto.trim() || null
+            );
+            if (res.error) {
+                setErrorValor(res.error);
+            } else {
+                setValorEditando(null);
+                await cargar();
+                setRecargaHistorial((n) => n + 1);
             }
+        } catch (err) {
+            setErrorValor(err instanceof Error ? err.message : "No se pudo actualizar el atributo");
+        } finally {
+            setGuardandoValor(false);
+        }
+    };
+
+    // --- Baja Lógica ---
+    const handleAbrirBaja = () => {
+        const estadoBajaDef = estados.find((e) => e.nombre.toLowerCase().includes("baja"));
+        setIdEstadoBaja(estadoBajaDef ? String(estadoBajaDef.idEstado) : "");
+        setComentarioBaja("");
+        setErrorBaja(null);
+        setModalBajaAbierto(true);
+    };
+
+    const handleConfirmarBaja = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!activo) return;
+        if (!idEstadoBaja) {
+            setErrorBaja("Debe seleccionar el estado de baja");
+            return;
         }
 
-        cargar();
-        return () => controller.abort();
-    }, [id, navigate]);
+        setProcesandoBaja(true);
+        setErrorBaja(null);
+        try {
+            const res = await bajaActivo(
+                activo.idActivo,
+                parseInt(idEstadoBaja, 10),
+                comentarioBaja.trim() || "Baja lógica del sistema"
+            );
+            if (res.error) {
+                setErrorBaja(res.error);
+            } else {
+                setModalBajaAbierto(false);
+                await cargar();
+                setRecargaHistorial((n) => n + 1);
+            }
+        } catch (err) {
+            setErrorBaja(err instanceof Error ? err.message : "No se pudo dar de baja el activo");
+        } finally {
+            setProcesandoBaja(false);
+        }
+    };
 
     if (cargando) return <main className="activo-page"><p>Cargando…</p></main>;
     if (error) return <main className="activo-page"><p className="activo-error">{error}</p></main>;
@@ -178,7 +290,26 @@ export default function ActivoPage() {
                     </p>
                     <h1>{activo["nombre del activo"]}</h1>
                 </div>
-                <span className={claseEstado(activo.estado)}>{activo.estado}</span>
+                <div className="flex items-center gap-2 flex-wrap">
+                    <span className={claseEstado(activo.estado)}>{activo.estado}</span>
+                    <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<EditIcon />}
+                        onClick={() => setModalEditarAbierto(true)}
+                    >
+                        Editar
+                    </Button>
+                    <Button
+                        size="small"
+                        variant="outlined"
+                        color="error"
+                        startIcon={<BlockIcon />}
+                        onClick={handleAbrirBaja}
+                    >
+                        Dar de baja
+                    </Button>
+                </div>
             </header>
 
             <Seccion titulo="Información general">
@@ -199,7 +330,7 @@ export default function ActivoPage() {
             </Seccion>
 
             <Seccion titulo="Atributos" cantidad={activo.valores.length}>
-                <ListaValores valores={activo.valores} />
+                <ListaValores valores={activo.valores} onEditarValor={handleAbrirEditarValor} />
             </Seccion>
 
             <Seccion titulo="Componentes" cantidad={activo.componentes.length}>
@@ -207,11 +338,105 @@ export default function ActivoPage() {
             </Seccion>
 
             <Seccion titulo="Imagen">
-                <GaleriaImagenes idActivo={parseInt(id as string)} />
+                <GaleriaImagenes idActivo={parseInt(id as string, 10)} />
             </Seccion>
+
             <Seccion titulo="Historial de movimientos">
-                <HistorialActivo idActivo={parseInt(id as string)} />
+                <HistorialActivo key={recargaHistorial} idActivo={parseInt(id as string, 10)} />
             </Seccion>
+
+            {/* Modal Editar Activo */}
+            <ModalActivo
+                abierto={modalEditarAbierto}
+                onClose={() => setModalEditarAbierto(false)}
+                activoEditando={activo}
+                onGuardado={async () => {
+                    setModalEditarAbierto(false);
+                    await cargar();
+                    setRecargaHistorial((n) => n + 1);
+                }}
+            />
+
+            {/* Modal Editar Valor de Atributo */}
+            <Dialog
+                open={Boolean(valorEditando)}
+                onClose={() => !guardandoValor && setValorEditando(null)}
+                fullWidth
+                maxWidth="xs"
+            >
+                <form onSubmit={handleGuardarValor}>
+                    <DialogTitle>Editar {valorEditando?.Atributo}</DialogTitle>
+                    <DialogContent className="space-y-3 !pt-2">
+                        {errorValor && <Alert severity="error">{errorValor}</Alert>}
+                        <TextField
+                            label={valorEditando?.Atributo || "Valor"}
+                            fullWidth
+                            autoFocus
+                            value={nuevoValorTexto}
+                            onChange={(e) => setNuevoValorTexto(e.target.value)}
+                        />
+                    </DialogContent>
+                    <DialogActions className="px-6 pb-4">
+                        <Button onClick={() => setValorEditando(null)} disabled={guardandoValor}>
+                            Cancelar
+                        </Button>
+                        <Button type="submit" variant="contained" disabled={guardandoValor}>
+                            {guardandoValor ? "Guardando..." : "Guardar"}
+                        </Button>
+                    </DialogActions>
+                </form>
+            </Dialog>
+
+            {/* Modal Baja Lógica */}
+            <Dialog
+                open={modalBajaAbierto}
+                onClose={() => !procesandoBaja && setModalBajaAbierto(false)}
+                fullWidth
+                maxWidth="xs"
+            >
+                <form onSubmit={handleConfirmarBaja}>
+                    <DialogTitle>Dar de baja activo</DialogTitle>
+                    <DialogContent className="space-y-4 !pt-2">
+                        {errorBaja && <Alert severity="error">{errorBaja}</Alert>}
+                        <TextField
+                            select
+                            label="Estado de Baja"
+                            fullWidth
+                            required
+                            value={idEstadoBaja}
+                            onChange={(e) => setIdEstadoBaja(e.target.value)}
+                        >
+                            {estados.map((est) => (
+                                <MenuItem key={est.idEstado} value={String(est.idEstado)}>
+                                    {est.nombre}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                        <TextField
+                            label="Motivo / Comentario"
+                            fullWidth
+                            multiline
+                            rows={2}
+                            value={comentarioBaja}
+                            onChange={(e) => setComentarioBaja(e.target.value)}
+                            placeholder="Ej: Obsolescencia o daño irreparable"
+                        />
+                    </DialogContent>
+                    <DialogActions className="px-6 pb-4">
+                        <Button onClick={() => setModalBajaAbierto(false)} disabled={procesandoBaja}>
+                            Cancelar
+                        </Button>
+                        <Button
+                            type="submit"
+                            variant="contained"
+                            color="error"
+                            disabled={procesandoBaja}
+                        >
+                            {procesandoBaja ? "Procesando..." : "Confirmar Baja"}
+                        </Button>
+                    </DialogActions>
+                </form>
+            </Dialog>
         </main>
     );
 }
