@@ -20,6 +20,7 @@ import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import BlockIcon from '@mui/icons-material/Block';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import Autocompletar from '@/components/Autocompletar';
 
 const ROLES_BASE = [
     { value: 'ADMIN', label: 'Administrador (ADMIN)' },
@@ -351,26 +352,15 @@ export default function Usuarios() {
                     </DialogTitle>
                     <DialogContent className="space-y-4 !pt-2">
                         {errorForm && <Alert severity="error">{errorForm}</Alert>}
-
-                        <TextField
-                            select
-                            label="Persona"
-                            fullWidth
-                            required
-                            value={idPersonaSel}
-                            onChange={(e) => setIdPersonaSel(e.target.value)}
-                            helperText={
-                                personasDisponibles.length === 0
-                                    ? "No hay personas activas disponibles sin usuario"
-                                    : "Solo se muestran personas activas sin otra cuenta activa"
-                            }
-                        >
-                            {personasDisponibles.map((p) => (
-                                <MenuItem key={p.idPersona} value={String(p.idPersona)}>
-                                    {p.nombre} {p.apellido} — DNI {p.dni} ({p.cargo || 'Sin cargo'})
-                                </MenuItem>
-                            ))}
-                        </TextField>
+                        <Autocompletar
+                            label="Personas"
+                            opciones={personasDisponibles.map(t => ({
+                                id: t.idPersona,
+                                nombre: `${t.nombre}  ${t.apellido} - DNI: ${t.dni} (${t.cargo})` 
+                            }))}
+                            value={parseInt(idPersonaSel)}
+                            onChange={(valor) => setIdPersonaSel(String(valor))}
+                        />
 
                         <TextField
                             label="Nombre de usuario (username)"

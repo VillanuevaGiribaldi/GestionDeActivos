@@ -65,6 +65,7 @@ export default function SelectorUbicaciones({
 
     const seleccionar = (id: number) => {
         onChange(id);
+        value=id
         cerrar();
     };
 
@@ -80,10 +81,13 @@ export default function SelectorUbicaciones({
         <>
             <Button
                 fullWidth
+                
                 variant="outlined"
                 onClick={abrir}
                 endIcon={<KeyboardArrowDownIcon />}
                 sx={{
+                    color: "black",
+                    
                     justifyContent: "space-between",
                     textTransform: "none",
                     height: 40

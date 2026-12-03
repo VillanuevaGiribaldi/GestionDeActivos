@@ -23,6 +23,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import TaskAltIcon from '@mui/icons-material/TaskAlt';
 import BlockIcon from '@mui/icons-material/Block';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import Autocompletar from '@/components/Autocompletar';
 
 const hoyISO = () => new Date().toISOString().slice(0, 10);
 
@@ -452,6 +453,30 @@ export default function Mantenimientos() {
                                 </MenuItem>
                             ))}
                         </TextField>
+                        {/* {
+                        !mantEditando && (
+                        <Autocompletar
+                            label="Activo"
+                            opciones={activos.map(t => ({
+                                id: t.idActivo,
+                                nombre: t.nombreActivo
+                            }))}
+                            value={parseInt(idActivoSel)}
+                            onChange={(valor) => setIdActivoSel(String(valor))}
+                        />
+                        
+                        ) }*/
+                        }
+
+                        <Autocompletar
+                            label="Proveedor"
+                            opciones={proveedoresDisponibles.map(t => ({
+                                id: t.idProveedor,
+                                nombre: t.nombre
+                            }))}
+                            value={parseInt(idProveedorSel)}
+                            onChange={(valor) => setIdProveedorSel(String(valor))}
+                        />
 
                         <TextField
                             label="Fecha de Envío"

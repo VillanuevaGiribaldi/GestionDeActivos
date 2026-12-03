@@ -23,6 +23,7 @@ export default function Autocompletar({
     return (
         <Autocomplete
             fullWidth
+            
             size="small"
             options={opciones}
             value={opcionSeleccionada}
@@ -36,7 +37,7 @@ export default function Autocompletar({
             }
             renderInput={(params) => (
                 <TextField
-                    
+                    className="autocompletar-dropdown"
                     {...params}
                     label={label}
                     placeholder="Buscar..."
