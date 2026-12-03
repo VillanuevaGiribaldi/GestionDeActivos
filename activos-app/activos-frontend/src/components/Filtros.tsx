@@ -242,6 +242,7 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
         <Box sx={{ m: 1, minWidth: 200, flex: '1 1 200px' }}>
             <SelectorUbicaciones
                 ubicaciones = {ubicaciones}
+                value={filtro.idUbicacion}
                 onChange={value => setFiltros({ ...filtro, idUbicacion: value })}
             />
         </Box>

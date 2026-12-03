@@ -29,6 +29,12 @@ const theme = createTheme({
             styleOverrides: {
                 root: {
                     marginTop: 8, // equivalente a mt: 1
+                    "&.barra-busqueda": {
+                        marginTop: 0
+                    },
+                    //  "&.autocompletar-dropdown": {
+                    //     marginTop: 0
+                    // }
                 },
             },
         },

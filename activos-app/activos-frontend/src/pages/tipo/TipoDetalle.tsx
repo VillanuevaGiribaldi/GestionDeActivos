@@ -26,6 +26,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import InventoryIcon from "@mui/icons-material/Inventory";
 import "../../styles/Activo.css";
+import Autocompletar from "@/components/Autocompletar";
 
 function Campo({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
     return (
@@ -568,7 +569,15 @@ export default function TipoDetalle() {
                     <DialogTitle>Agregar componente a "{tipo.nombre}"</DialogTitle>
                     <DialogContent className="space-y-4 !pt-2">
                         {errorComp && <Alert severity="error">{errorComp}</Alert>}
-
+                        {/* <Autocompletar
+                            label="Personas"
+                            opciones={tiposDisponiblesParaComponer.map(t => ({
+                                id: t.idTipo,
+                                nombre: t.nombre
+                            }))}
+                            value={parseInt(nombreComponenteSel)}
+                            onChange={(valor) => setNombreComponenteSel(String(valor))}
+                        /> */}
                         <TextField
                             select
                             label="Tipo de componente"
