@@ -225,10 +225,10 @@ export default function Ubicaciones() {
                         <TableRow>
                             <TableCell><strong>ID</strong></TableCell>
                             <TableCell><strong>Nombre</strong></TableCell>
-                            <TableCell><strong>Ubicación Padre</strong></TableCell>
+                            <TableCell><strong>Jerarquía</strong></TableCell>
                             <TableCell><strong>Descripción</strong></TableCell>
                             <TableCell><strong>Estado</strong></TableCell>
-                            <TableCell align="right"><strong>Acciones</strong></TableCell>
+                            <TableCell align="right"><strong></strong></TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -259,7 +259,7 @@ export default function Ubicaciones() {
                                             {ubicacion.nombre}
                                         </TableCell>
                                         <TableCell className="text-gray-600">
-                                            {ubicacion.nombreUbicacionPadre || (
+                                            {ubicacion.ruta || (
                                                 <span className="text-gray-400 italic">Raíz</span>
                                             )}
                                         </TableCell>

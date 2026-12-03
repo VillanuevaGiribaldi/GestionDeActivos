@@ -16,6 +16,7 @@ import { listarUbicaciones } from "@/assets/services/ubicacionService";
 import { listarMarcas } from "@/assets/services/marcaService";
 import BarraBusqueda from "./BarraBusquedaTexto";
 import BotonOrden from "./BotonOrden";
+import SelectorUbicaciones from "./SelectorUbicaciones";
 
 interface filtrosProp{
     filtro: FiltrosActivosAvanzado;
@@ -111,6 +112,7 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
             fetchMarcas(),
     ])
     }, []);
+    console.log(ubicaciones)
     return(
         <>
 <Box sx={{
@@ -238,13 +240,8 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
         </Box>
 
         <Box sx={{ m: 1, minWidth: 200, flex: '1 1 200px' }}>
-            <Autocompletar
-                label="Ubicación"
-                opciones={ubicaciones.map(u => ({
-                    id: u.idUbicacion,
-                    nombre: u.nombre
-                }))}
-                value={filtro.idUbicacion}
+            <SelectorUbicaciones
+                ubicaciones = {ubicaciones}
                 onChange={value => setFiltros({ ...filtro, idUbicacion: value })}
             />
         </Box>
