@@ -18,6 +18,7 @@ export default function BarraBusqueda({
     return (
         <div>
             <TextField
+                className="barra-busqueda"
                 fullWidth
                 variant="outlined"
                 placeholder={placeholder}

@@ -27,6 +27,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import TaskAltIcon from '@mui/icons-material/TaskAlt';
 import BlockIcon from '@mui/icons-material/Block';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import Autocompletar from '@/components/Autocompletar';
 
 const hoyISO = () => new Date().toISOString().slice(0, 10);
 
@@ -500,38 +501,27 @@ export default function Mantenimientos() {
                         {errorForm && <Alert severity="error">{errorForm}</Alert>}
 
                         {!mantEditando && (
-                            <TextField
-                                select
-                                label="Activo"
-                                fullWidth
-                                required
-                                value={idActivoSel}
-                                onChange={(e) => setIdActivoSel(e.target.value)}
-                            >
-                                {activos.map((a) => (
-                                    <MenuItem key={a.idActivo} value={String(a.idActivo)}>
-                                        {a.nombreActivo}
-                                        {a.numeroSerie ? ` — S/N: ${a.numeroSerie}` : ''}
-                                        {a.estado ? ` (${a.estado})` : ''}
-                                    </MenuItem>
-                                ))}
-                            </TextField>
+                        <Autocompletar
+                            label="Activo"
+                            opciones={activos.map(t => ({
+                                id: t.idActivo,
+                                nombre: t.nombreActivo
+                            }))}
+                            value={parseInt(idActivoSel)}
+                            onChange={(valor) => setIdActivoSel(String(valor))}
+                        />
+                        
                         )}
 
-                        <TextField
-                            select
-                            label="Proveedor / Servicio Técnico"
-                            fullWidth
-                            required
-                            value={idProveedorSel}
-                            onChange={(e) => setIdProveedorSel(e.target.value)}
-                        >
-                            {proveedoresDisponibles.map((p) => (
-                                <MenuItem key={p.idProveedor} value={String(p.idProveedor)}>
-                                    {p.nombre}
-                                </MenuItem>
-                            ))}
-                        </TextField>
+                        <Autocompletar
+                            label="Proveedor"
+                            opciones={proveedoresDisponibles.map(t => ({
+                                id: t.idProveedor,
+                                nombre: t.nombre
+                            }))}
+                            value={parseInt(idProveedorSel)}
+                            onChange={(valor) => setIdProveedorSel(String(valor))}
+                        />
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <TextField

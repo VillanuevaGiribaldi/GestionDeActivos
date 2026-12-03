@@ -21,6 +21,7 @@ import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import BlockIcon from '@mui/icons-material/Block';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import Autocompletar from '@/components/Autocompletar';
 
 const MONEDAS_BASE = ['ARS', 'USD', 'EUR'];
 
@@ -367,20 +368,15 @@ export default function Facturas() {
                     <DialogContent className="space-y-4 !pt-2">
                         {errorForm && <Alert severity="error">{errorForm}</Alert>}
 
-                        <TextField
-                            select
+                        <Autocompletar
                             label="Proveedor"
-                            fullWidth
-                            required
-                            value={idProveedorSel}
-                            onChange={(e) => setIdProveedorSel(e.target.value)}
-                        >
-                            {proveedoresDisponibles.map((p) => (
-                                <MenuItem key={p.idProveedor} value={String(p.idProveedor)}>
-                                    {p.nombre}
-                                </MenuItem>
-                            ))}
-                        </TextField>
+                            opciones={proveedoresDisponibles.map(t => ({
+                                id: t.idProveedor,
+                                nombre: t.nombre
+                            }))}
+                            value={parseInt(idProveedorSel)}
+                            onChange={(valor) => setIdProveedorSel(String(valor))}
+                        />
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <TextField
@@ -409,7 +405,7 @@ export default function Facturas() {
                                 required
                                 value={monto}
                                 onChange={(e) => setMonto(e.target.value)}
-                                slotProps={{ htmlInput: { step: "0.01", min: "0.01" } }}
+                                slotProps={{ htmlInput: { step: "1000", min: "0" } }}
                                 placeholder="Ej: 150000.00"
                             />
                             <TextField
