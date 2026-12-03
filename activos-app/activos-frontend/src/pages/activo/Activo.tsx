@@ -18,6 +18,8 @@ import { getEstados } from "../../assets/services/estadoService.tsx";
 import GaleriaImagenes from "../../components/GaleriaImagenes.tsx";
 import HistorialActivo from "../../components/HistorialActivo.tsx";
 import ModalActivo from "../../components/ModalActivo.tsx";
+import BuildIcon from "@mui/icons-material/Build";
+import ModalNuevoMantenimiento from "../../components/ModalNuevoMantenimiento.tsx";
 
 /* ---------- helpers ---------- */
 
@@ -31,10 +33,10 @@ const formatearPrecio = (precio: string | null) =>
     precio === null
         ? "—"
         : "$ " +
-          Number(precio).toLocaleString("es-AR", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-          });
+        Number(precio).toLocaleString("es-AR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+        });
 
 const claseEstado = (estado: string) => {
     const e = estado.toLowerCase();
@@ -160,6 +162,9 @@ export default function ActivoPage() {
 
     // Modal Editar Activo
     const [modalEditarAbierto, setModalEditarAbierto] = useState(false);
+
+    // Modal Nuevo Mantenimiento  
+    const [modalMantenimientoAbierto, setModalMantenimientoAbierto] = useState(false);
 
     // Modal Editar Valor de Atributo
     const [valorEditando, setValorEditando] = useState<Valor | null>(null);
@@ -303,6 +308,15 @@ export default function ActivoPage() {
                     <Button
                         size="small"
                         variant="outlined"
+                        color="warning"
+                        startIcon={<BuildIcon />}
+                        onClick={() => setModalMantenimientoAbierto(true)}
+                    >
+                        Mantenimiento
+                    </Button>
+                    <Button
+                        size="small"
+                        variant="outlined"
                         color="error"
                         startIcon={<BlockIcon />}
                         onClick={handleAbrirBaja}
@@ -356,7 +370,18 @@ export default function ActivoPage() {
                     setRecargaHistorial((n) => n + 1);
                 }}
             />
-
+            {/* Modal Nuevo Mantenimiento  <-- AGREGAR */}
+            <ModalNuevoMantenimiento
+                abierto={modalMantenimientoAbierto}
+                onClose={() => setModalMantenimientoAbierto(false)}
+                idActivo={activo.idActivo}
+                nombreActivo={activo["nombre del activo"]}
+                onGuardado={async () => {
+                    setModalMantenimientoAbierto(false);
+                    await cargar();
+                    setRecargaHistorial((n) => n + 1);
+                }}
+            />
             {/* Modal Editar Valor de Atributo */}
             <Dialog
                 open={Boolean(valorEditando)}

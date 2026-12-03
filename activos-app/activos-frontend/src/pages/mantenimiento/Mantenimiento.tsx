@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     listarMantenimientos,
-    crearMantenimiento,
     modificarMantenimiento,
     finalizarMantenimiento,
     bajaMantenimiento,
@@ -10,11 +9,9 @@ import {
 } from '../../assets/services/mantenimientoService';
 import { listarProveedores } from '../../assets/services/proveedorService';
 import { getEstados } from '../../assets/services/estadoService';
-import { buscarActivos } from '../../assets/services/busquedaService';
 import type { Mantenimiento } from '../../types/mantenimiento';
 import type { Proveedor } from '../../types/proveedor';
 import type { Estado } from '../../types/estado';
-import type { ActivoAvanzado } from '../../types/activoAvanzado';
 import {
     Table, TableBody, TableCell, TableContainer,
     TableHead, TableRow, Paper, Chip,
@@ -22,7 +19,6 @@ import {
     DialogContent, DialogContentText, DialogActions,
     TextField, MenuItem, Alert
 } from "@mui/material";
-import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import TaskAltIcon from '@mui/icons-material/TaskAlt';
 import BlockIcon from '@mui/icons-material/Block';
@@ -39,7 +35,6 @@ export default function Mantenimientos() {
     const navigate = useNavigate();
 
     const [mantenimientos, setMantenimientos] = useState<Mantenimiento[]>([]);
-    const [activos, setActivos] = useState<ActivoAvanzado[]>([]);
     const [proveedores, setProveedores] = useState<Proveedor[]>([]);
     const [estados, setEstados] = useState<Estado[]>([]);
     const [cargando, setCargando] = useState(true);
@@ -48,11 +43,9 @@ export default function Mantenimientos() {
     // Modal Crear / Editar
     const [modalAbierto, setModalAbierto] = useState(false);
     const [mantEditando, setMantEditando] = useState<Mantenimiento | null>(null);
-    const [idActivoSel, setIdActivoSel] = useState<string>('');
     const [idProveedorSel, setIdProveedorSel] = useState<string>('');
     const [fallaReportada, setFallaReportada] = useState('');
     const [fechaEnvio, setFechaEnvio] = useState(hoyISO());
-    const [idEstadoReparacion, setIdEstadoReparacion] = useState<string>('');
     // Campos extra solo en edición
     const [reparacionEdit, setReparacionEdit] = useState('');
     const [fechaDevolucionEdit, setFechaDevolucionEdit] = useState('');
@@ -77,11 +70,10 @@ export default function Mantenimientos() {
     const fetchDatos = async () => {
         setCargando(true);
         try {
-            const [resMant, resProv, resEst, resAct] = await Promise.all([
+            const [resMant, resProv, resEst] = await Promise.all([
                 listarMantenimientos(),
                 listarProveedores(),
                 getEstados(),
-                buscarActivos({ limit: 200 }),
             ]);
 
             if (resMant.error) {
@@ -96,9 +88,6 @@ export default function Mantenimientos() {
             }
             if (!resEst.error) {
                 setEstados((resEst as any).estados || resEst.data || []);
-            }
-            if (!resAct.error) {
-                setActivos((resAct as any).activos || resAct.data || []);
             }
         } catch (err) {
             setError(err instanceof Error ? err.message : "Error desconocido");
@@ -117,28 +106,11 @@ export default function Mantenimientos() {
 
     const estadosActivos = estados.filter((e) => e.estado === 'A');
 
-    // --- Crear / Editar ---
-    const handleAbrirCrear = () => {
-        const estadoRep = estadosActivos.find((e) =>
-            e.nombre.toLowerCase().includes('reparaci')
-        );
-        setMantEditando(null);
-        setIdActivoSel('');
-        setIdProveedorSel('');
-        setFallaReportada('');
-        setFechaEnvio(hoyISO());
-        setIdEstadoReparacion(estadoRep ? String(estadoRep.idEstado) : '');
-        setReparacionEdit('');
-        setFechaDevolucionEdit('');
-        setCostoEdit('');
-        setErrorForm(null);
-        setModalAbierto(true);
-    };
+    // --- Editar ---
 
     const handleAbrirEditar = (e: React.MouseEvent, mant: Mantenimiento) => {
         e.stopPropagation();
         setMantEditando(mant);
-        setIdActivoSel(String(mant.idActivo));
         setIdProveedorSel(String(mant.idProveedor));
         setFallaReportada(mant.fallaReportada || '');
         setFechaEnvio(extraerFechaInput(mant.fechaEnvio) || hoyISO());
@@ -162,6 +134,7 @@ export default function Mantenimientos() {
 
     const handleGuardarMantenimiento = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!mantEditando) return;
         setErrorForm(null);
 
         if (!idProveedorSel || !fechaEnvio) {
@@ -169,41 +142,22 @@ export default function Mantenimientos() {
             return;
         }
 
+        const costoNum = costoEdit.trim() !== '' ? parseFloat(costoEdit) : null;
+        if (costoNum !== null && (isNaN(costoNum) || costoNum < 0)) {
+            setErrorForm("El costo total debe ser un número válido mayor o igual a 0");
+            return;
+        }
+
         setGuardando(true);
         try {
-            let respuesta;
-
-            if (mantEditando) {
-                const costoNum = costoEdit.trim() !== '' ? parseFloat(costoEdit) : null;
-                if (costoNum !== null && (isNaN(costoNum) || costoNum < 0)) {
-                    setErrorForm("El costo total debe ser un número válido mayor o igual a 0");
-                    setGuardando(false);
-                    return;
-                }
-
-                respuesta = await modificarMantenimiento(mantEditando.idMantenimiento, {
-                    idProveedor: parseInt(idProveedorSel, 10),
-                    fallaReportada: fallaReportada.trim(),
-                    fechaEnvio,
-                    reparacionRealizada: reparacionEdit.trim() || null,
-                    fechaDevolucion: fechaDevolucionEdit || null,
-                    costoTotal: costoNum,
-                });
-            } else {
-                if (!idActivoSel || !idEstadoReparacion) {
-                    setErrorForm("Debe seleccionar el activo y el estado en reparación");
-                    setGuardando(false);
-                    return;
-                }
-
-                respuesta = await crearMantenimiento({
-                    idActivo: parseInt(idActivoSel, 10),
-                    idProveedor: parseInt(idProveedorSel, 10),
-                    fallaReportada: fallaReportada.trim(),
-                    fechaEnvio,
-                    idEstadoEnReparacion: parseInt(idEstadoReparacion, 10),
-                });
-            }
+            const respuesta = await modificarMantenimiento(mantEditando.idMantenimiento, {
+                idProveedor: parseInt(idProveedorSel, 10),
+                fallaReportada: fallaReportada.trim(),
+                fechaEnvio,
+                reparacionRealizada: reparacionEdit.trim() || null,
+                fechaDevolucion: fechaDevolucionEdit || null,
+                costoTotal: costoNum,
+            });
 
             if (respuesta.error) {
                 setErrorForm(respuesta.error);
@@ -213,11 +167,7 @@ export default function Mantenimientos() {
             }
         } catch (err) {
             setErrorForm(
-                err instanceof Error
-                    ? err.message
-                    : mantEditando
-                        ? "No se pudo modificar el mantenimiento"
-                        : "No se pudo registrar el mantenimiento"
+                err instanceof Error ? err.message : "No se pudo modificar el mantenimiento"
             );
         } finally {
             setGuardando(false);
@@ -338,16 +288,7 @@ export default function Mantenimientos() {
 
     return (
         <div className="p-6 space-y-6">
-            <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold text-gray-800">Registro de Mantenimientos</h1>
-                <Button
-                    variant="contained"
-                    startIcon={<AddIcon />}
-                    onClick={handleAbrirCrear}
-                >
-                    Nuevo Mantenimiento
-                </Button>
-            </div>
+            <h1 className="text-3xl font-bold text-gray-800">Registro de Mantenimientos</h1>
 
             <TableContainer component={Paper} className="shadow-sm border border-gray-100">
                 <Table stickyHeader size="small">
@@ -488,35 +429,14 @@ export default function Mantenimientos() {
                 </Table>
             </TableContainer>
 
-            {/* Modal de Crear / Editar */}
+            {/* Modal de Editar */}
             <Dialog open={modalAbierto} onClose={handleCerrarModal} fullWidth maxWidth="sm">
                 <form onSubmit={handleGuardarMantenimiento}>
                     <DialogTitle>
-                        {mantEditando
-                            ? `Editar Mantenimiento #${mantEditando.idMantenimiento}`
-                            : "Nuevo Mantenimiento"}
+                        Editar Mantenimiento #{mantEditando?.idMantenimiento}
                     </DialogTitle>
                     <DialogContent className="space-y-4 !pt-2">
                         {errorForm && <Alert severity="error">{errorForm}</Alert>}
-
-                        {!mantEditando && (
-                            <TextField
-                                select
-                                label="Activo"
-                                fullWidth
-                                required
-                                value={idActivoSel}
-                                onChange={(e) => setIdActivoSel(e.target.value)}
-                            >
-                                {activos.map((a) => (
-                                    <MenuItem key={a.idActivo} value={String(a.idActivo)}>
-                                        {a.nombreActivo}
-                                        {a.numeroSerie ? ` — S/N: ${a.numeroSerie}` : ''}
-                                        {a.estado ? ` (${a.estado})` : ''}
-                                    </MenuItem>
-                                ))}
-                            </TextField>
-                        )}
 
                         <TextField
                             select
@@ -533,34 +453,15 @@ export default function Mantenimientos() {
                             ))}
                         </TextField>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <TextField
-                                label="Fecha de Envío"
-                                type="date"
-                                fullWidth
-                                required
-                                value={fechaEnvio}
-                                onChange={(e) => setFechaEnvio(e.target.value)}
-                                slotProps={{ inputLabel: { shrink: true } }}
-                            />
-
-                            {!mantEditando && (
-                                <TextField
-                                    select
-                                    label="Estado del Activo en Reparación"
-                                    fullWidth
-                                    required
-                                    value={idEstadoReparacion}
-                                    onChange={(e) => setIdEstadoReparacion(e.target.value)}
-                                >
-                                    {estadosActivos.map((est) => (
-                                        <MenuItem key={est.idEstado} value={String(est.idEstado)}>
-                                            {est.nombre}
-                                        </MenuItem>
-                                    ))}
-                                </TextField>
-                            )}
-                        </div>
+                        <TextField
+                            label="Fecha de Envío"
+                            type="date"
+                            fullWidth
+                            required
+                            value={fechaEnvio}
+                            onChange={(e) => setFechaEnvio(e.target.value)}
+                            slotProps={{ inputLabel: { shrink: true } }}
+                        />
 
                         <TextField
                             label="Falla Reportada"
@@ -573,48 +474,41 @@ export default function Mantenimientos() {
                             placeholder="Ej: No enciende la fuente de alimentación"
                         />
 
-                        {mantEditando && (
-                            <>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <TextField
-                                        label="Fecha de Devolución (opcional)"
-                                        type="date"
-                                        fullWidth
-                                        value={fechaDevolucionEdit}
-                                        onChange={(e) => setFechaDevolucionEdit(e.target.value)}
-                                        slotProps={{ inputLabel: { shrink: true } }}
-                                    />
-                                    <TextField
-                                        label="Costo Total (opcional)"
-                                        type="number"
-                                        fullWidth
-                                        value={costoEdit}
-                                        onChange={(e) => setCostoEdit(e.target.value)}
-                                        slotProps={{ htmlInput: { step: "0.01", min: "0" } }}
-                                        placeholder="Ej: 45000.00"
-                                    />
-                                </div>
-                                <TextField
-                                    label="Reparación Realizada (opcional)"
-                                    fullWidth
-                                    multiline
-                                    rows={2}
-                                    value={reparacionEdit}
-                                    onChange={(e) => setReparacionEdit(e.target.value)}
-                                />
-                            </>
-                        )}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <TextField
+                                label="Fecha de Devolución (opcional)"
+                                type="date"
+                                fullWidth
+                                value={fechaDevolucionEdit}
+                                onChange={(e) => setFechaDevolucionEdit(e.target.value)}
+                                slotProps={{ inputLabel: { shrink: true } }}
+                            />
+                            <TextField
+                                label="Costo Total (opcional)"
+                                type="number"
+                                fullWidth
+                                value={costoEdit}
+                                onChange={(e) => setCostoEdit(e.target.value)}
+                                slotProps={{ htmlInput: { step: "0.01", min: "0" } }}
+                                placeholder="Ej: 45000.00"
+                            />
+                        </div>
+
+                        <TextField
+                            label="Reparación Realizada (opcional)"
+                            fullWidth
+                            multiline
+                            rows={2}
+                            value={reparacionEdit}
+                            onChange={(e) => setReparacionEdit(e.target.value)}
+                        />
                     </DialogContent>
                     <DialogActions className="px-6 pb-4">
                         <Button onClick={handleCerrarModal} disabled={guardando}>
                             Cancelar
                         </Button>
                         <Button type="submit" variant="contained" disabled={guardando}>
-                            {guardando
-                                ? "Guardando..."
-                                : mantEditando
-                                    ? "Guardar Cambios"
-                                    : "Enviar a Mantenimiento"}
+                            {guardando ? "Guardando..." : "Guardar Cambios"}
                         </Button>
                     </DialogActions>
                 </form>
