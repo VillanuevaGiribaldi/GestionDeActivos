@@ -1008,6 +1008,45 @@ SALIR:BEGIN
         numeroSerie = pNumeroSerie,
         modelo = pModelo
     WHERE a.idActivo = pidActivo;
+    -- modificar estado, persona y ubicacion de los componentes del activo en caso de existir
+
+    UPDATE `Activos` a
+    INNER JOIN (
+        WITH RECURSIVE Descendientes AS (
+            SELECT `idActivo` 
+            FROM `Activos`
+            WHERE compone = pidActivo
+
+            UNION ALL
+
+            SELECT a.`idActivo`
+            FROM `Activos` a
+            INNER JOIN Descendientes d
+            ON a.compone=d.`idActivo`
+        ) SELECT `idActivo` from Descendientes
+    ) d ON a.`idActivo`=d.`idActivo`
+    SET idUbicacion = vIdUbicacion,
+        idEstado = vIdEstado,
+        idPersona = pidPersona;
+    -- lo mismo pero para los activos que este compone
+    UPDATE `Activos` a
+    INNER JOIN (
+        WITH RECURSIVE Ascendientes AS (
+            SELECT `idActivo`, compone as componente
+            FROM `Activos`
+            WHERE `idActivo` = pidcompone
+
+            UNION ALL
+
+            SELECT a.`idActivo`, compone as componente
+            FROM `Activos` a
+            INNER JOIN Ascendientes d
+            ON a.`idActivo`= d.`componente`
+        ) SELECT `idActivo` from Ascendientes
+    ) d ON a.`idActivo`=d.`idActivo`
+    SET idUbicacion = vIdUbicacion,
+        idEstado = vIdEstado,
+        idPersona = pidPersona;
 
     -- Insertar el registro de Creacion en el Historial    
     CALL `sp_registrarHistorial`(
