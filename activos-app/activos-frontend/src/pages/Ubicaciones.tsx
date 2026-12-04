@@ -21,6 +21,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import BlockIcon from '@mui/icons-material/Block';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import type { FiltrosActivosAvanzado } from '@/types/filtrosActivosAvanzado';
+import SelectorUbicaciones from '@/components/SelectorUbicaciones';
 
 export default function Ubicaciones() {
     const [ubicaciones, setUbicaciones] = useState<Ubicacion[]>([]);
@@ -334,31 +335,13 @@ export default function Ubicaciones() {
                             autoFocus
                             value={nombre}
                             onChange={(e) => setNombre(e.target.value)}
-                            placeholder="Ej: Rack 3"
+                            placeholder="Ej: subsuelo"
                         />
-
-                        <TextField
-                            select
-                            label="Ubicación Padre (opcional)"
-                            fullWidth
-                            value={idPadreSeleccionado}
-                            onChange={(e) => setIdPadreSeleccionado(e.target.value)}
-                            helperText="Déjalo vacío si es una sede o edificio principal"
-                            sx={{mt:1}}
-                        >
-                            <MenuItem value="">
-                                <em>Ninguna (Ubicación raíz)</em>
-                            </MenuItem>
-                            {posiblesPadres.map((padre) => (
-                                <MenuItem key={padre.idUbicacion} value={String(padre.idUbicacion)}>
-                                    {padre.nombre}
-                                    {padre.nombreUbicacionPadre
-                                        ? ` (${padre.nombreUbicacionPadre})`
-                                        : ''}
-                                </MenuItem>
-                            ))}
-                        </TextField>
-
+                        <SelectorUbicaciones
+                            ubicaciones={posiblesPadres}
+                            value={parseInt(idPadreSeleccionado)}
+                            onChange={(valor) => setIdPadreSeleccionado(String(valor))}
+                        />
                         <TextField
                             label="Descripción"
                             fullWidth
@@ -366,7 +349,7 @@ export default function Ubicaciones() {
                             rows={2}
                             value={descripcion}
                             onChange={(e) => setDescripcion(e.target.value)}
-                            placeholder="Ej: Rack de switches en primer piso"
+                            placeholder="Ej: Primer piso del deposito central"
                             sx={{mt:1}}
                         />
                         </Box>

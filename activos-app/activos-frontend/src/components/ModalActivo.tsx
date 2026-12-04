@@ -21,6 +21,8 @@ import type { Persona } from "../types/persona";
 import type { Factura } from "../types/factura";
 import type { Atributo } from "../types/atributo";
 import type { ActivoAvanzado } from "../types/activoAvanzado";
+import Autocompletar from "./Autocompletar";
+import SelectorUbicaciones from "./SelectorUbicaciones";
 
 interface ModalActivoProps {
     abierto: boolean;
@@ -262,7 +264,7 @@ export default function ModalActivo({
     };
 
     const padresDisponibles = activosPadre.filter(
-        (a) => a.idActivo !== activoEditando?.idActivo
+        (a) => a.idActivo !== activoEditando?.idActivo 
     );
 
     return (
@@ -286,39 +288,28 @@ export default function ModalActivo({
                             onChange={(e) => setNombre(e.target.value)}
                             placeholder="Ej: NB-IT-002"
                         />
-                        <TextField
-                            select
-                            label="Tipo"
-                            fullWidth
-                            required
-                            value={idTipo}
-                            onChange={(e) => setIdTipo(e.target.value)}
-                            disabled={Boolean(activoEditando)}
-                            helperText={activoEditando ? "El tipo no se cambia desde aquí" : ""}
-                        >
-                            {tipos.map((t) => (
-                                <MenuItem key={t.idTipo} value={String(t.idTipo)}>
-                                    {t.nombre}
-                                </MenuItem>
-                            ))}
-                        </TextField>
+                        <Autocompletar 
+                            label= "Tipo de activo"
+                            opciones={tipos.map(t => ({
+                                id: t.idTipo,
+                                nombre: t.nombre
+                            }))}
+                            value={parseInt(idTipo)}
+                            onChange={(valor)=> setIdTipo(String(valor))}
+                        />
+                        
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <TextField
-                            select
-                            label="Marca"
-                            fullWidth
-                            required
-                            value={idMarca}
-                            onChange={(e) => setIdMarca(e.target.value)}
-                        >
-                            {marcas.map((m) => (
-                                <MenuItem key={m.idMarca} value={String(m.idMarca)}>
-                                    {m.nombre}
-                                </MenuItem>
-                            ))}
-                        </TextField>
+                        <Autocompletar 
+                            label= "Marca del activo"
+                            opciones={marcas.map(t => ({
+                                id: t.idMarca,
+                                nombre: t.nombre
+                            }))}
+                            value={parseInt(idMarca)}
+                            onChange={(valor)=> setIdMarca(String(valor))}
+                        />
                         <TextField
                             label="Modelo"
                             fullWidth
@@ -348,73 +339,50 @@ export default function ModalActivo({
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <TextField
-                            select
-                            label="Ubicación"
-                            fullWidth
-                            required
-                            value={idUbicacion}
-                            onChange={(e) => setIdUbicacion(e.target.value)}
-                        >
-                            {ubicaciones.map((u) => (
-                                <MenuItem key={u.idUbicacion} value={String(u.idUbicacion)}>
-                                    {u.nombre}
-                                    {u.nombreUbicacionPadre ? ` (${u.nombreUbicacionPadre})` : ""}
-                                </MenuItem>
-                            ))}
-                        </TextField>
-                        <TextField
-                            select
-                            label="Estado"
-                            fullWidth
-                            required
-                            value={idEstado}
-                            onChange={(e) => setIdEstado(e.target.value)}
-                        >
-                            {estados.map((est) => (
-                                <MenuItem key={est.idEstado} value={String(est.idEstado)}>
-                                    {est.nombre}
-                                </MenuItem>
-                            ))}
-                        </TextField>
+                        <SelectorUbicaciones
+                            ubicaciones={ubicaciones}
+                            value={parseInt(idUbicacion)}
+                            onChange={(valor) => setIdUbicacion(String(valor))}
+                        />
+                        <Autocompletar 
+                            label= "Estado"
+                            opciones={estados.map(t => ({
+                                id: t.idEstado,
+                                nombre: t.nombre
+                            }))}
+                            value={parseInt(idEstado)}
+                            onChange={(valor)=> setIdEstado(String(valor))}
+                        />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <TextField
-                            select
-                            label="Asignado a (opcional)"
-                            fullWidth
-                            value={idPersona}
-                            onChange={(e) => setIdPersona(e.target.value)}
-                        >
-                            <MenuItem value="">
-                                <em>Sin asignar</em>
-                            </MenuItem>
-                            {personas.map((p) => (
-                                <MenuItem key={p.idPersona} value={String(p.idPersona)}>
-                                    {p.nombre} {p.apellido}
-                                </MenuItem>
-                            ))}
-                        </TextField>
-
-                        <TextField
-                            select
-                            label="Factura (opcional)"
-                            fullWidth
-                            value={idFactura}
-                            onChange={(e) => setIdFactura(e.target.value)}
-                        >
-                            <MenuItem value="">
-                                <em>Sin factura</em>
-                            </MenuItem>
-                            {facturas.map((f) => (
-                                <MenuItem key={f.idFactura} value={String(f.idFactura)}>
-                                    {f.numero || `Factura #${f.idFactura}`}
-                                    {f.nombreProveedor ? ` — ${f.nombreProveedor}` : ""}
-                                </MenuItem>
-                            ))}
-                        </TextField>
-
+                        <Autocompletar
+                            label="Personas"
+                            opciones={personas.map(t => ({
+                                id: t.idPersona,
+                                nombre: `${t.nombre}  ${t.apellido} - DNI: ${t.dni} (${t.cargo})` 
+                            }))}
+                            value={parseInt(idPersona)}
+                            onChange={(valor) => setIdPersona(String(valor))}
+                        />
+                        <Autocompletar
+                            label="Factura de compra"
+                            opciones={facturas.map(t => ({
+                                id: t.idFactura,
+                                nombre: String(t.numero)
+                            }))}
+                            value={parseInt(idFactura)}
+                            onChange={(valor) => setIdFactura(String(valor))}
+                        />
+                        <Autocompletar
+                            label="Componente de ..."
+                            opciones={padresDisponibles.map(t => ({
+                                id: t.idActivo,
+                                nombre: t.nombreActivo
+                            }))}
+                            value={parseInt(compone)}
+                            onChange={(valor) => setCompone(String(valor))}
+                        />
                         <TextField
                             select
                             label="Compone a (opcional)"

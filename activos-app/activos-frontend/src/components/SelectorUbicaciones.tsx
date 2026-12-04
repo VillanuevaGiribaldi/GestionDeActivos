@@ -86,12 +86,22 @@ export default function SelectorUbicaciones({
                 onClick={abrir}
                 endIcon={<KeyboardArrowDownIcon />}
                 sx={{
-                    color: "black",
-                    
-                    justifyContent: "space-between",
-                    textTransform: "none",
-                    height: 40
-                }}
+                        justifyContent: "space-between",
+                        textTransform: "none",
+                        height: 40,
+
+                        color: "rgba(0, 0, 0, 0.6)",
+                        borderColor: "rgba(0, 0, 0, 0.23)",
+
+                        "&:hover": {
+                            borderColor: "rgba(0, 0, 0, 0.87)",
+                            backgroundColor: "transparent"
+                        },
+
+                        "&:focus": {
+                            borderColor: "primary.main"
+                        }
+                    }}
             >
                 {ubicacionSeleccionada?.nombre ?? "Ubicacion"}
             </Button>
