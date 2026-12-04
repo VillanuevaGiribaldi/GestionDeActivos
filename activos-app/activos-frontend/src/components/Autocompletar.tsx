@@ -10,13 +10,15 @@ interface Props {
     opciones: valorIdNombre[];
     value?: number;
     onChange: (value: number | undefined) => void;
+    className?: string;
 }
 
 export default function Autocompletar({
     label,
     opciones,
     value,
-    onChange
+    onChange,
+    className = "autocompletar-dropdown"
 }: Props) {
     const opcionSeleccionada =
         opciones.find(opcion => opcion.id === value) ?? null;
@@ -37,7 +39,7 @@ export default function Autocompletar({
             }
             renderInput={(params) => (
                 <TextField
-                    className="autocompletar-dropdown"
+                    className={className}
                     {...params}
                     label={label}
                     placeholder="Buscar..."

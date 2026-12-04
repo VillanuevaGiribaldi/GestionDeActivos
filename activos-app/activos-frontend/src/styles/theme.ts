@@ -32,9 +32,9 @@ const theme = createTheme({
                     "&.barra-busqueda": {
                         marginTop: 0
                     },
-                    //  "&.autocompletar-dropdown": {
-                    //     marginTop: 0
-                    // }
+                     "&.sin-margen": {
+                        marginTop: 0
+                    }
                 },
             },
         },

@@ -217,6 +217,7 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
 
         <Box sx={{ m: 1, minWidth: 200, flex: '1 1 200px' }}>
             <Autocompletar
+                className="sin-margen"
                 label="Tipo"
                 opciones={tipos.map(t => ({
                     id: t.idTipo,
@@ -229,6 +230,7 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
 
         <Box sx={{ m: 1, minWidth: 200, flex: '1 1 200px' }}>
             <Autocompletar
+                className="sin-margen"
                 label="Persona"
                 opciones={personas.map(p => ({
                     id: p.idPersona,
@@ -249,6 +251,7 @@ export default function Filtros({filtro, setFiltros}:filtrosProp){
 
         <Box sx={{ m: 1, minWidth: 200, flex: '1 1 200px' }}>
             <Autocompletar
+            className="sin-margen"
                 label="Marca"
                 opciones={marcas.map(m => ({
                     id: m.idMarca,

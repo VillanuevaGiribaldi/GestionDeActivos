@@ -335,6 +335,7 @@ export default function ModalActivo({
                             onChange={(e) => setPrecioUnitario(e.target.value)}
                             slotProps={{ htmlInput: { step: "0.01", min: "0" } }}
                             placeholder="Ej: 850.00"
+                            sx={{mb: 1}}
                         />
                     </div>
 
