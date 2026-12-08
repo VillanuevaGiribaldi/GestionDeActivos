@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Button } from '@mui/material';
+import { Box, Button } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { buscarActivos } from '../../assets/services/busquedaService';
 import type { ActivoAvanzado } from '../../types/activoAvanzado';
@@ -8,6 +8,8 @@ import ResultadosBusqueda from '../../components/ResultadosBusqueda.tsx';
 import type { FiltrosActivosAvanzado } from '../../types/filtrosActivosAvanzado.tsx';
 import Filtros from '@/components/Filtros.tsx';
 import ModalActivo from '../../components/ModalActivo.tsx';
+import QrCode2Icon from '@mui/icons-material/QrCode2';
+import ModalQrMasivo from '../../components/ModalQrMasivo.tsx';
 
 export default function BuscadorActivos() {
     const location = useLocation();
@@ -17,6 +19,7 @@ export default function BuscadorActivos() {
     const [activos, setActivos] = useState<ActivoAvanzado[]>([]);
     const [cargando, setCargando] = useState(true);
     const [modalNuevoAbierto, setModalNuevoAbierto] = useState(false);
+    const [modalQrMasivoAbierto, setModalQrMasivoAbierto] = useState(false);
     const [recarga, setRecarga] = useState(0);
 
     const [filtros, setFiltros] = useState<FiltrosActivosAvanzado>(() => ({
@@ -55,16 +58,35 @@ export default function BuscadorActivos() {
     return (
         <div className="p-6 bg-gray-50 min-h-screen">
             <div className="max-w-7xl mx-auto space-y-6">
-                <div className="flex items-center justify-between">
-                    <h1 className="text-3xl font-bold text-gray-800">Búsqueda avanzada de activos</h1>
-                    <Button
-                        variant="contained"
-                        startIcon={<AddIcon />}
-                        onClick={() => setModalNuevoAbierto(true)}
-                    >
-                        Nuevo Activo
-                    </Button>
-                </div>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: 2,
+                        mb: 2,
+                    }}
+                >
+                    <h1 style={{ margin: 0 }}>Búsqueda avanzada de activos</h1>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Button
+                            variant="contained"
+                            startIcon={<AddIcon />}
+                            onClick={() => setModalNuevoAbierto(true)}
+                        >
+                            Nuevo Activo
+                        </Button>
+                        <Button
+                            variant="outlined"
+                            startIcon={<QrCode2Icon />}
+                            disabled={cargando || activos.length === 0}
+                            onClick={() => setModalQrMasivoAbierto(true)}
+                        >
+                            Imprimir QRs
+                        </Button>
+                    </Box>
+                </Box>
 
                 <Filtros filtro={filtros} setFiltros={setFiltros} />
 
@@ -82,6 +104,11 @@ export default function BuscadorActivos() {
                         setRecarga((r) => r + 1);
                     }
                 }}
+            />
+            <ModalQrMasivo
+                abierto={modalQrMasivoAbierto}
+                onClose={() => setModalQrMasivoAbierto(false)}
+                activos={activos}
             />
         </div>
     );
