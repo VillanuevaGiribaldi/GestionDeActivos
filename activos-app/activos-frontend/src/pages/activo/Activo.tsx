@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import {
     Button, IconButton, Tooltip, Dialog, DialogTitle,
     DialogContent, DialogActions, TextField, MenuItem, Alert
 } from "@mui/material";
+import QrCode2Icon from "@mui/icons-material/QrCode2";
+import ModalQrActivo from "../../components/ModalQrActivo.tsx";
 import EditIcon from "@mui/icons-material/Edit";
 import BlockIcon from "@mui/icons-material/Block";
 import type { Activo, Componente, Valor } from "../../types/activo.tsx";
@@ -152,7 +154,6 @@ function Seccion({
 
 export default function ActivoPage() {
     const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
 
     const [activo, setActivo] = useState<Activo | null>(null);
     const [estados, setEstados] = useState<Estado[]>([]);
@@ -165,6 +166,7 @@ export default function ActivoPage() {
 
     // Modal Nuevo Mantenimiento  
     const [modalMantenimientoAbierto, setModalMantenimientoAbierto] = useState(false);
+    const [modalQrAbierto, setModalQrAbierto] = useState(false);
 
     // Modal Editar Valor de Atributo
     const [valorEditando, setValorEditando] = useState<Valor | null>(null);
@@ -323,6 +325,15 @@ export default function ActivoPage() {
                     >
                         Dar de baja
                     </Button>
+                    <Button
+                        size="small"
+                        variant="outlined"
+                        color="inherit"
+                        startIcon={<QrCode2Icon />}
+                        onClick={() => setModalQrAbierto(true)}
+                    >
+                        Ver QR
+                    </Button>
                 </div>
             </header>
 
@@ -381,6 +392,13 @@ export default function ActivoPage() {
                     await cargar();
                     setRecargaHistorial((n) => n + 1);
                 }}
+            />
+            <ModalQrActivo
+                abierto={modalQrAbierto}
+                onClose={() => setModalQrAbierto(false)}
+                idActivo={activo.idActivo}
+                nombreActivo={activo["nombre del activo"]}
+                numeroSerie={activo.numeroSerie}
             />
             {/* Modal Editar Valor de Atributo */}
             <Dialog

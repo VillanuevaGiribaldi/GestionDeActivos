@@ -1,13 +1,16 @@
 import {  useState } from "react";
 import type { SubmitEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import {useLocation, useNavigate } from "react-router-dom";
 import { setToken } from "../auth/auth";
 import "../styles/Login.css";
 import { login } from "../assets/services/authService";
 
 
 export default function Login() {
-    const navigate = useNavigate();
+    const navigate = useNavigate(); 
+    const location = useLocation();
+    const destino = (location.state as { from?: { pathname: string; search: string } })?.from;
+    const rutaPostLogin = destino ? `${destino.pathname}${destino.search}` : "/";
 
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
@@ -25,7 +28,7 @@ export default function Login() {
             }
             
             setToken(respuesta.token);
-            navigate("/", { replace: true });
+            navigate(rutaPostLogin, { replace: true });
         } catch (error) {
             console.log("error durante el login")
             if (error instanceof Error) {
