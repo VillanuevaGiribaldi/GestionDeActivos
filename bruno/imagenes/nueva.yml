@@ -1,5 +1,5 @@
 info:
-  name: nuevo
+  name: nueva
   type: http
   seq: 6
 
@@ -11,7 +11,7 @@ http:
     data: |-
       {
         "imagen": {
-          "idActivo": 1,
+          "idActivo": 3,
           "ruta":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQn_iLiOPHaXS4w_A0x0Wegf47WKd4lYLGzwXSuy1LTk1pLwIkblV5Jztvw&s=10",
           "descripcion":"pc de escritorio",
           "estado":"A",

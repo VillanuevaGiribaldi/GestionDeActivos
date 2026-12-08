@@ -17,6 +17,10 @@ export default defineConfig({
             target: `http://${process.env.API_HOST}:3000`,
             changeOrigin: false,
         },
+        "/images": {
+            target: `http://${process.env.API_HOST}:3000`,
+            changeOrigin: false,
+        },
     },
 },}
 )

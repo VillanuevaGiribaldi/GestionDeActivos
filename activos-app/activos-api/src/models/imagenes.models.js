@@ -35,7 +35,7 @@ class Imagen {
             ]
         );
         const [rows] = await connection.query('SELECT @pIdImagen AS idImagen;');
-            return rows[0].idOut;
+            return rows[0].idImagen;
         } finally {
             connection.release();
         }

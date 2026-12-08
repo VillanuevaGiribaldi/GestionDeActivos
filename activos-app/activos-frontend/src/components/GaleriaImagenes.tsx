@@ -1,91 +1,259 @@
+
 import { useEffect, useState } from 'react';
-import { listarImagenes } from '../assets/services/imagenService';
+import {
+    Box,
+    Typography,
+    Paper,
+    Skeleton,
+    Dialog,
+    DialogContent,
+    IconButton,
+} from '@mui/material';
+
+import { listarImagenes, subirImagen } from '../assets/services/imagenService';
 import type { Imagen } from '../types/imagen';
-import InsertPhotoIcon from '@mui/icons-material/InsertPhoto';
+import BotonAgregarImagen from './BotonAgregarImagen';
+import CloseIcon from '@mui/icons-material/Close';
+
 
 export default function GaleriaImagenes({ idActivo }: { idActivo: number }) {
     const [imagenes, setImagenes] = useState<Imagen[]>([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [imagenSeleccionada, setImagenSeleccionada] = useState<Imagen | null>(null);
+
+    const cargarImagenes = async () => {
+        try {
+            const respuesta = await listarImagenes({ idActivo });
+
+            if (respuesta.error) {
+                setError(respuesta.error);
+            } else {
+                const data = (respuesta as any).imagenes || respuesta.data || [];
+                setImagenes(data);
+                setError(null);
+            }
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Error al cargar las imágenes'
+            );
+        }
+    };
+
+    const handleSubirImagen = async (archivo: File) => {
+        try {
+            await subirImagen(idActivo, archivo);
+            await cargarImagenes();
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Error al subir la imagen'
+            );
+        }
+    };
 
     useEffect(() => {
         const fetchImagenes = async () => {
-            try {
-                const respuesta = await listarImagenes({ idActivo });
-                
-                if (respuesta.error) {
-                    setError(respuesta.error);
-                } else {
-                    const dataObtenida = (respuesta as any).imagenes || respuesta.data || [];
-                    setImagenes(dataObtenida);
-                }
-            } catch (err) {
-                setError(err instanceof Error ? err.message : "Error al cargar las imágenes");
-            } finally {
-                setCargando(false);
-            }
+            setCargando(true);
+            await cargarImagenes();
+            setCargando(false);
         };
 
         if (idActivo) fetchImagenes();
     }, [idActivo]);
 
-    if (error) return <div className="text-red-500 text-sm p-4">{error}</div>;
-    if (cargando) return <div className="text-gray-500 text-sm p-4 animate-pulse">Cargando galería visual...</div>;
-    if (imagenes.length === 0) return (
-        <div className="flex flex-col items-center justify-center p-8 text-gray-400 border-2 border-dashed rounded-lg bg-gray-50">
-            <InsertPhotoIcon sx={{ fontSize: 40, mb: 1 }} />
-            <p>No hay imágenes registradas para este activo.</p>
-        </div>
-    );
-
     return (
-        <div className="space-y-4 mt-6">
-            <h3 className="text-xl font-bold text-gray-800 border-b pb-2">Registro Fotográfico</h3>
-            
-            {/* GRID VISUAL TIPO "ICONOS GRANDES" */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {imagenes.map((img) => (
-                    <div 
-                        key={img.idImagen} 
-                        className="group relative bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col"
-                    >
-                        {/* Contenedor de la Imagen */}
-                        <div className="aspect-square w-full bg-gray-100 flex items-center justify-center overflow-hidden">
-                            <img 
-                                src={img.ruta} 
-                                alt={img.descripcion || `Imagen ${img.idImagen}`} 
-                                className="object-cover w-full h-full"
-                                onError={(e) => {
-                                    // Si la ruta se rompe, mostramos un icono genérico
-                                    (e.target as HTMLImageElement).style.display = 'none';
-                                    (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
-                                }}
-                            />
-                            {/* Fallback Icon */}
-                            <div className="hidden text-gray-400">
-                                <InsertPhotoIcon sx={{ fontSize: 48 }} />
-                            </div>
-                        </div>
+        <Box sx={{ mt: 3, width: '100%' }}>
 
-                        {/* Pie de foto / Metadatos */}
-                        <div className="p-3 text-sm flex-1 flex flex-col justify-between">
-                            <p className="text-gray-700 font-medium line-clamp-2" title={img.descripcion || "Sin descripción"}>
-                                {img.descripcion || "Sin descripción"}
-                            </p>
-                            <p className="text-xs text-gray-400 mt-2">
-                                {new Date(img.fecha).toLocaleDateString('es-AR')}
-                            </p>
-                            
-                            {/* Etiqueta de estado en la esquina superior si está dada de baja */}
-                            {img.estado === 'I' && (
-                                <span className="absolute top-2 right-2 bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded shadow-sm opacity-90">
-                                    Descartada
-                                </span>
-                            )}
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
+            {/* Section header */}
+            <Box
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    mb: 2,
+                    pb: 1.5,
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
+                }}
+            >
+                <Typography
+                    variant="h6"
+                    fontWeight={700}
+                    color="text.primary"
+                >
+                    Registro Fotográfico
+                </Typography>
+
+                <BotonAgregarImagen
+                    onChange={handleSubirImagen}
+                />
+            </Box>
+
+            {/* Loading */}
+            {cargando && (
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: {
+                            xs: 'repeat(2, 1fr)',
+                            sm: 'repeat(3, 1fr)',
+                            md: 'repeat(4, 1fr)',
+                            lg: 'repeat(5, 1fr)',
+                        },
+                        gap: 2,
+                    }}
+                >
+                    {Array.from({ length: 4 }).map((_, index) => (
+                        <Skeleton
+                            key={index}
+                            variant="rounded"
+                            width="100%"
+                            sx={{ aspectRatio: '1 / 1' }}
+                        />
+                    ))}
+                </Box>
+            )}
+
+            {/* Error */}
+            {!cargando && error && (
+                <Typography color="error" variant="body2">
+                    {error}
+                </Typography>
+            )}
+
+            {/* Empty state */}
+            {!cargando && !error && imagenes.length === 0 && (
+                <Paper
+                    variant="outlined"
+                    sx={{
+                        py: 5,
+                        px: 2,
+                        textAlign: 'center',
+                        bgcolor: 'grey.50',
+                        borderStyle: 'dashed',
+                    }}
+                >
+                    <Typography color="text.secondary" variant="body2">
+                        No hay imágenes registradas para este activo.
+                    </Typography>
+                </Paper>
+            )}
+
+            {/* Image grid */}
+            {!cargando && !error && imagenes.length > 0 && (
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: {
+                            xs: 'repeat(2, minmax(0, 1fr))',
+                            sm: 'repeat(3, minmax(0, 1fr))',
+                            md: 'repeat(4, minmax(0, 1fr))',
+                            lg: 'repeat(5, minmax(0, 1fr))',
+                        },
+                        gap: 2,
+                    }}
+                >
+                    {imagenes.map((img) => (
+                        <Paper
+                            key={img.idImagen}
+                            elevation={1}
+                            onClick={() => setImagenSeleccionada(img)}
+                            sx={{
+                                overflow: 'hidden',
+                                borderRadius: 2,
+                                cursor: 'pointer',
+                                transition: 'box-shadow 0.2s, transform 0.2s',
+                                '&:hover': {
+                                    boxShadow: 4,
+                                    transform: 'translateY(-2px)',
+                                },
+                            }}
+                        >
+                            <Box
+                                sx={{
+                                    width: '100%',
+                                    aspectRatio: '1 / 1',
+                                    bgcolor: 'grey.100',
+                                    overflow: 'hidden',
+                                }}
+                            >
+                                <Box
+                                    component="img"
+                                    src={img.ruta}
+                                    alt={img.descripcion || `Imagen ${img.idImagen}`}
+                                    sx={{
+                                        width: '100%',
+                                        height: '100%',
+                                        objectFit: 'cover',
+                                        display: 'block',
+                                    }}
+                                />
+                            </Box>
+                        </Paper>
+                    ))}
+                </Box>
+            )}
+            <Dialog
+                open={Boolean(imagenSeleccionada)}
+                onClose={() => setImagenSeleccionada(null)}
+                maxWidth="lg"
+                fullWidth
+                slotProps={{
+                    paper: {
+                        sx: {
+                            bgcolor: ' #1e293bea',
+                            overflow: 'hidden',
+                        },
+                    },
+                }}
+            >
+                <DialogContent
+                    sx={{
+                        p: 1,
+                        position: 'relative',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        minHeight: 200,
+                    }}
+                >
+                    <IconButton
+                        onClick={() => setImagenSeleccionada(null)}
+                        sx={{
+                            position: 'absolute',
+                            top: 12,
+                            right: 12,
+                            zIndex: 1,
+                            color: 'white',
+                            bgcolor:' #1e293b6e',
+                            '&:hover': {
+                                bgcolor: ' #1e293b6e',
+                            },
+                        }}
+                    >
+                        <CloseIcon />
+                    </IconButton>
+
+                    {imagenSeleccionada && (
+                        <Box
+                            component="img"
+                            src={imagenSeleccionada.ruta}
+                            alt={imagenSeleccionada.descripcion || 'Vista previa'}
+                            sx={{
+                                display: 'block',
+                                maxWidth: '100%',
+                                maxHeight: '85vh',
+                                objectFit: 'contain',
+                                bgcolor:' #1e293b6e'
+                            }}
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
+        </Box>
     );
 }

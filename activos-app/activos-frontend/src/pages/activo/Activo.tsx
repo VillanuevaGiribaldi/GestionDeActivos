@@ -22,6 +22,8 @@ import HistorialActivo from "../../components/HistorialActivo.tsx";
 import ModalActivo from "../../components/ModalActivo.tsx";
 import BuildIcon from "@mui/icons-material/Build";
 import ModalNuevoMantenimiento from "../../components/ModalNuevoMantenimiento.tsx";
+import BotonAgregarImagen from "@/components/BotonAgregarImagen.tsx";
+import { subirImagen } from "@/assets/services/imagenService.tsx";
 
 /* ---------- helpers ---------- */
 
@@ -361,7 +363,7 @@ export default function ActivoPage() {
             <Seccion titulo="Componentes" cantidad={activo.componentes.length}>
                 <ListaComponentes componentes={activo.componentes} />
             </Seccion>
-
+            
             <Seccion titulo="Imagen">
                 <GaleriaImagenes idActivo={parseInt(id as string, 10)} />
             </Seccion>

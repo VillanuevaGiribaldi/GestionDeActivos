@@ -2,15 +2,27 @@ import Imagen from '../models/imagenes.models.js';
 import catchSQL45000 from '../utils/error.handler.js';
 
 const nuevaImagen = async (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ message: "Debe enviar un archivo en el campo 'imagen'" });
+    }
     try {
-        const imagen = Imagen.fromObject(req.body.imagen);
+        const imagen = Imagen.fromObject({
+            idActivo: parseInt(req.body.idActivo),
+            descripcion: req.body.descripcion || null,
+            ruta: `/images/${req.file.filename}`,
+            estado: "A",
+            fecha: null, // el SP usa NOW()
+        });
+
         const resultado = await imagen.save();
         
         return res.status(201).json({
             mensaje: 'Imagen registrada exitosamente',
-            idImagen: resultado
+            idImagen: resultado,
+            ruta: imagen.ruta
         });
     } catch (error) {
+        await fs.unlink(path.join(UPLOADS_DIR, req.file.filename)).catch(() => {});
         console.error('Error al registrar la imagen:', error);
         catchSQL45000(res, error, "No se pudo registrar la imagen");
         if (!res.headersSent) res.status(500).json({ mensaje: 'Error interno al crear la imagen' });
@@ -100,4 +112,10 @@ const altaImagen = async (req, res) => {
     }
 }
 
-export { nuevaImagen, getImagen, listarImagenes, modificarImagen, bajaImagen, altaImagen };
+
+const cargarImagen = async (params) => {
+    console.log("cargando imagen")
+    return express.static(UPLOADS_DIR, { maxAge: "7d", index: false })
+}
+
+export { nuevaImagen, getImagen, listarImagenes, modificarImagen, bajaImagen, altaImagen,cargarImagen };

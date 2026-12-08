@@ -23,6 +23,8 @@ import type { Atributo } from "../types/atributo";
 import type { ActivoAvanzado } from "../types/activoAvanzado";
 import Autocompletar from "./Autocompletar";
 import SelectorUbicaciones from "./SelectorUbicaciones";
+import { subirImagen } from "@/assets/services/imagenService";
+import SelectorImagen from "./ImagenActivo";
 
 interface ModalActivoProps {
     abierto: boolean;
@@ -400,6 +402,8 @@ export default function ModalActivo({
                                 </MenuItem>
                             ))}
                         </TextField>
+                        
+                        
                     </div>
 
                     {/* Sección dinámica de Atributos EAV al crear */}
@@ -438,6 +442,7 @@ export default function ModalActivo({
                                     ))}
                                 </div>
                             )}
+                            
                         </>
                     )}
                 </DialogContent>

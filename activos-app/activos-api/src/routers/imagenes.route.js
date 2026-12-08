@@ -8,13 +8,14 @@ import {
     altaImagen 
 } from '../controllers/imagenes.controller.js';
 import { authDefault, authView } from "../controllers/auth.controller.js";
+import { subirArchivoImagen } from "../utils/upload.js";
 
 const router = Router();
 
 router.route('/').get(authView, listarImagenes);
 
 // Escritura restringida a IT
-router.route('/nueva').post(authDefault, nuevaImagen);
+router.route('/nueva').post(authDefault,subirArchivoImagen ,nuevaImagen);
 router.route('/:id').get(authView, getImagen);
 router.route('/:id').put(authDefault, modificarImagen);
 
