@@ -10,11 +10,12 @@ import {
     IconButton,
 } from '@mui/material';
 
-import { listarImagenes, subirImagen } from '../assets/services/imagenService';
+import { eliminarImagen, listarImagenes, subirImagen } from '../assets/services/imagenService';
 import type { Imagen } from '../types/imagen';
 import BotonAgregarImagen from './BotonAgregarImagen';
 import CloseIcon from '@mui/icons-material/Close';
-
+import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
+import Imagenes from '@/pages/Imagenes';
 
 export default function GaleriaImagenes({ idActivo }: { idActivo: number }) {
     const [imagenes, setImagenes] = useState<Imagen[]>([]);
@@ -54,6 +55,21 @@ export default function GaleriaImagenes({ idActivo }: { idActivo: number }) {
             );
         }
     };
+    const handleEliminarImagen = async () => {
+        if (!imagenSeleccionada) return;
+
+        try {
+            await eliminarImagen(imagenSeleccionada.idImagen);
+
+            setImagenSeleccionada(null);
+            await cargarImagenes();
+
+        } catch (err) {
+            setError(
+                err instanceof Error ? err.message : 'Error al eliminar la imagen'
+            );
+        }
+    };
 
     useEffect(() => {
         const fetchImagenes = async () => {
@@ -82,14 +98,20 @@ export default function GaleriaImagenes({ idActivo }: { idActivo: number }) {
             >
                 <Typography
                     variant="h6"
-                    fontWeight={700}
-                    color="text.primary"
+                    sx={{
+                        fontWeight: "normal",
+                        color: "text.primary"
+                    }}
+                    
                 >
                     Registro Fotográfico
                 </Typography>
 
                 <BotonAgregarImagen
-                    onChange={handleSubirImagen}
+                    onChange={ (archivo: File)=>{
+                        handleSubirImagen(archivo)
+                        cargarImagenes()
+                    }}
                 />
             </Box>
 
@@ -252,6 +274,22 @@ export default function GaleriaImagenes({ idActivo }: { idActivo: number }) {
                             }}
                         />
                     )}
+                    <IconButton
+                        onClick={handleEliminarImagen}
+                        sx={{
+                            position: 'absolute',
+                            top: 12,
+                            left: 12,
+                            zIndex: 1,
+                            color: 'white',
+                            bgcolor:' #1e293b6e',
+                            '&:hover': {
+                                bgcolor: ' #1e293b6e',
+                            },
+                        }}
+                    >
+                        <DeleteForeverIcon />
+                    </IconButton>
                 </DialogContent>
             </Dialog>
         </Box>

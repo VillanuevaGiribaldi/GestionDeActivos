@@ -5,7 +5,8 @@ import {
     listarImagenes, 
     modificarImagen, 
     bajaImagen, 
-    altaImagen 
+    altaImagen, 
+    eliminarImagen
 } from '../controllers/imagenes.controller.js';
 import { authDefault, authView } from "../controllers/auth.controller.js";
 import { subirArchivoImagen } from "../utils/upload.js";
@@ -20,7 +21,8 @@ router.route('/:id').get(authView, getImagen);
 router.route('/:id').put(authDefault, modificarImagen);
 
 // Manejo de estados
-router.route('/:id').delete(authDefault, bajaImagen);
+router.route('/:id').delete(authDefault, eliminarImagen);
+router.route('/:id/baja').put(authDefault, bajaImagen);
 router.route('/:id/alta').put(authDefault, altaImagen);
 
 export default router;

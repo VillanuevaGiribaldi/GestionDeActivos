@@ -1,11 +1,13 @@
 import multer from "multer";
 import path from "node:path";
 import fs from "node:fs";
+import fsp from "fs/promises"
 import crypto from "node:crypto";
 
 export const UPLOADS_DIR = process.env.UPLOADS_DIR || path.resolve("files");
+export const IMG_DIR = `${UPLOADS_DIR}/images`
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-
+fs.mkdirSync(IMG_DIR, { recursive: true })
 // Whitelist: la extensión sale del mimetype, NO del nombre que manda el cliente
 const EXTENSIONES = {
     "image/jpeg": ".jpg",
@@ -14,14 +16,14 @@ const EXTENSIONES = {
     "image/gif": ".gif",
 };
 
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+const storageImg = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, IMG_DIR),
     filename: (req, file, cb) =>
         cb(null, crypto.randomUUID() + EXTENSIONES[file.mimetype]),
 });
 
 const upload = multer({
-    storage,
+    storage: storageImg,
     limits: { fileSize: 1024 * 1024 * process.env.MAX_FILESIZE_MB }, // 5 MB
     fileFilter: (req, file, cb) => {
         if (EXTENSIONES[file.mimetype]) return cb(null, true);
@@ -37,3 +39,25 @@ export const subirArchivoImagen = (req, res, next) => {
         next();
     });
 };
+
+// Eliminar imagen
+export const eliminarArchivoImagen = async (filename) => {
+    if(!filename) throw new Error("nombre del archivo faltante");
+   const filePath = path.resolve(IMG_DIR, filename);
+   console.log("path: "+filePath)
+
+    if (path.dirname(filePath) !== path.resolve(IMG_DIR)) {
+        throw new Error("Ruta de archivo inválida");
+    }
+    if (!fs.existsSync(filePath)) {
+        return false;
+    }
+    try {
+        await fsp.unlink(filePath);
+        return true;
+    } catch (error) {
+        if (error.code === "ENOENT") return false;
+        throw error;
+    }
+
+}

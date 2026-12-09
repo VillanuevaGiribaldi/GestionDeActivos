@@ -28,3 +28,8 @@ export const subirImagen = async (idActivo: number, archivo: File, descripcion?:
     if (!respuesta.ok) throw new Error(data.error || data.message || "No se pudo subir la imagen");
     return data as { message: string; idImagen: number; ruta: string };
 };
+export const eliminarImagen = async (idImagen:number) => {
+    return apiRequest<apiResponse<unknown>>(`/Imagen/${idImagen}`, {
+        method: "DELETE",
+    });
+}

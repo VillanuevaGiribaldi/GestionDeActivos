@@ -59,6 +59,10 @@ class Imagen {
         const result = await pool.execute('CALL sp_bajaImagen( ? );', [idImagen]);
         return result;
     }
+    static async eliminar(idImagen) {
+        const result = await pool.execute('CALL sp_eliminarImagen( ? );', [idImagen]);
+        return result;
+    }
 
     static async darDeAlta(idImagen) {
         const result = await pool.execute('CALL sp_altaImagen( ? );', [idImagen]);

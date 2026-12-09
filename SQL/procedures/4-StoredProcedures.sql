@@ -3593,7 +3593,42 @@ BEGIN
 
 END//
 DELIMITER ;
+DROP PROCEDURE IF EXISTS sp_eliminarImagen;
+DELIMITER //
 
+CREATE PROCEDURE sp_eliminarImagen(
+    IN pIdImagen INT
+)
+BEGIN
+    -- Manejador de errores (Transacciones ACID)
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    -- 1. Validaciones iniciales
+    IF pIdImagen IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Debe indicar la imagen a eliminar';
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM Imagenes WHERE idImagen = pIdImagen) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La imagen indicada no existe en el sistema';
+    END IF;
+
+    -- =========================================================================
+    -- INICIO DE TRANSACCIÓN 
+    -- =========================================================================
+    START TRANSACTION;
+
+    -- 2. Baja física
+    DELETE FROM `Imagenes`
+    WHERE idImagen = pIdImagen;
+
+    COMMIT;
+
+END//
+DELIMITER ;
 -- ========================================== Alta Imagen
 DROP PROCEDURE IF EXISTS sp_altaImagen;
 DELIMITER //

@@ -1,5 +1,6 @@
 import Imagen from '../models/imagenes.models.js';
 import catchSQL45000 from '../utils/error.handler.js';
+import { eliminarArchivoImagen } from '../utils/upload.js';
 
 const nuevaImagen = async (req, res) => {
     if (!req.file) {
@@ -111,11 +112,26 @@ const altaImagen = async (req, res) => {
         if (!res.headersSent) res.status(500).json({ message: "Error interno al dar de alta la imagen" });
     }
 }
+const eliminarImagen = async (req,res) => {
+    try {
+        const idUrl = parseInt(req.params.id);
+        const img = await Imagen.buscarPorId(idUrl)
+        if (!img) res.status(500).json({ message: "Error interno buscar la imagen indicada" })
+        console.log(img)
+        await eliminarArchivoImagen(String(img.ruta).split("/")[2])
+        await Imagen.eliminar(idUrl);
 
+        return res.status(200).json({ message: "Imagen eliminada del sistema exitosamente" });
+    } catch (error) {
+        console.error('Error al dar de baja la imagen: ', error);
+        catchSQL45000(res, error, "No se pudo dar de baja la imagen");
+        if (!res.headersSent) return res.status(500).json({ message: "Error interno al dar de baja la imagen" });
+    }
+}
 
 const cargarImagen = async (params) => {
     console.log("cargando imagen")
     return express.static(UPLOADS_DIR, { maxAge: "7d", index: false })
 }
 
-export { nuevaImagen, getImagen, listarImagenes, modificarImagen, bajaImagen, altaImagen,cargarImagen };
+export { nuevaImagen, getImagen, listarImagenes, modificarImagen, bajaImagen, altaImagen,cargarImagen,eliminarImagen };

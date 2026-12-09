@@ -1,10 +1,10 @@
 import express from "express"
-import { UPLOADS_DIR } from "./utils/upload.js"
+import { IMG_DIR, UPLOADS_DIR } from "./utils/upload.js"
 
 const app = express()
 app.use(express.json())
 // Las imágenes quedan accesibles en /images/<nombre>.jpg
-app.use("/images", express.static(UPLOADS_DIR, { maxAge: "7d", index: false }));
+app.use("/images", express.static(IMG_DIR, { maxAge: "7d", index: false }));
 
 // importar las rutas
 import userRouter from './routers/usuarios.route.js'
@@ -24,7 +24,6 @@ import activosRouter from './routers/activos.router.js'
 
 import mantenimientosRouter from './routers/mantenimientos.route.js';
 import historialRouter from './routers/historial.router.js'
-import { cargarImagen } from "./controllers/imagenes.controller.js"
 
 
 // declarar las rutas
@@ -45,7 +44,6 @@ app.use('/api/activo', activosRouter);
 
 app.use('/api/mantenimiento', mantenimientosRouter);
 app.use('/api/historial', historialRouter);
-
 
 export default app
 
