@@ -1,5 +1,6 @@
 volumes:
   mysql-data:
+  api-files:
 
 services:
   activos-db:
@@ -25,6 +26,7 @@ services:
       start_period: 2s
   activos-api:
     container_name: activos-api
+
     build: 
       context: ./activos-api
     depends_on:
@@ -39,8 +41,8 @@ services:
       - 35729:35729
     stdin_open: true
     tty: true
-    # volumes:
-    #   - ./activos-backend:/usr/src/activos-backend/
+    volumes:
+      - api-files:/usr/src/activos-api/files/
     develop:
       watch:
         - path: ./activos-api/package.json
