@@ -13,7 +13,7 @@ import {
     TableHead, TableRow, Paper, Chip,
     Button, IconButton, Tooltip, Dialog, DialogTitle,
     DialogContent, DialogContentText, DialogActions,
-    TextField, Alert
+    TextField, Alert, Box
 } from "@mui/material";
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
@@ -185,8 +185,17 @@ export default function Estados() {
 
     return (
         <div className="p-6 space-y-6">
-            <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold text-gray-800">Catálogo de Estados</h1>
+            <Box
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 2,
+                    mb: 3,
+                }}
+            >
+                <h1 style={{ margin: 0 }}>Catálogo de Estados</h1>
                 <Button
                     variant="contained"
                     startIcon={<AddIcon />}
@@ -194,7 +203,7 @@ export default function Estados() {
                 >
                     Nuevo Estado
                 </Button>
-            </div>
+            </Box>
 
             <TableContainer component={Paper} className="shadow-sm border border-gray-100">
                 <Table stickyHeader size="small">

@@ -194,8 +194,17 @@ export default function Marcas() {
 
     return (
         <div className="p-6 space-y-6">
-            <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold text-gray-800">Catálogo de Marcas</h1>
+            <Box
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 2,
+                    mb: 3,
+                }}
+            >
+                <h1 style={{ margin: 0 }}>Catálogo de Marcas</h1>
                 <Button
                     variant="contained"
                     startIcon={<AddIcon />}
@@ -203,7 +212,7 @@ export default function Marcas() {
                 >
                     Nueva Marca
                 </Button>
-            </div>
+            </Box>
 
             <TableContainer component={Paper} className="shadow-sm border border-gray-100">
                 <Table stickyHeader size="small">

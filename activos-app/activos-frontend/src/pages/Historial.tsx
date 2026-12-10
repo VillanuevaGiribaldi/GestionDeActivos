@@ -75,7 +75,18 @@ export default function Historial() {
             <h1 className="text-3xl font-bold text-gray-800">Historial de Movimientos</h1>
 
             {/* Barra de Filtros por Fecha */}
-            <Paper component="form" onSubmit={handleFiltrar} className="p-4 flex flex-wrap items-center gap-4 shadow-sm border border-gray-100">
+            <Paper
+                component="form"
+                onSubmit={handleFiltrar}
+                sx={{
+                    p: 2,
+                    mb: 3,
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: 2,
+                }}
+            >
                 <TextField
                     label="Desde"
                     type="date"
@@ -92,11 +103,21 @@ export default function Historial() {
                     onChange={(e) => setFechaFin(e.target.value)}
                     slotProps={{ inputLabel: { shrink: true } }}
                 />
-                <Button type="submit" variant="contained" size="medium">
+                <Button
+                    type="submit"
+                    variant="contained"
+                    sx={{ height: 40 }}
+                >
                     Filtrar
                 </Button>
                 {(fechaInicio || fechaFin) && (
-                    <Button type="button" variant="outlined" color="inherit" size="medium" onClick={handleLimpiar}>
+                    <Button
+                        type="button"
+                        variant="outlined"
+                        color="inherit"
+                        sx={{ height: 40 }}
+                        onClick={handleLimpiar}
+                    >
                         Limpiar
                     </Button>
                 )}
