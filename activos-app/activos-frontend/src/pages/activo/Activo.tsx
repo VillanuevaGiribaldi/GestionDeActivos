@@ -133,6 +133,34 @@ function ListaComponentes({ componentes }: { componentes: Componente[] }) {
     );
 }
 
+function ActivoPadre({ padre }: { padre?: Componente | Componente[] | null }) {
+    const item = Array.isArray(padre) ? padre[0] : padre;
+
+    if (!item) {
+        return <p className="vacio">Este activo no es componente de otro activo.</p>;
+    }
+
+    return (
+        <ul className="componentes">
+            <li>
+                <Link to={`/activo/${item.idActivo}`} className="componente">
+                    <div className="componente-header">
+                        <strong>
+                            {item.nombre ?? item["nombre del activo"] ?? `Activo #${item.idActivo}`}
+                        </strong>
+                        <span className="badge badge-neutral">{item.tipo}</span>
+                    </div>
+                    <dl className="componente-datos">
+                        <Campo etiqueta="Marca">{item.marca}</Campo>
+                        <Campo etiqueta="Modelo">{item.modelo ?? "—"}</Campo>
+                        <Campo etiqueta="N° de serie">{item.numeroSerie ?? "—"}</Campo>
+                    </dl>
+                </Link>
+            </li>
+        </ul>
+    );
+}
+
 function Seccion({
     titulo,
     cantidad,
@@ -403,15 +431,39 @@ export default function ActivoPage() {
 
             <Seccion titulo="Información general">
                 <dl className="grid-campos">
-                    <Campo etiqueta="Tipo">{activo.tipo}</Campo>
-                    <Campo etiqueta="Marca">{activo.marca}</Campo>
+                    <Campo etiqueta="Tipo">
+                        <Link to={`/activos?idTipo=${activo.idTipo}`} className="campo-link">
+                            {activo.tipo}
+                        </Link>
+                    </Campo>
+                    <Campo etiqueta="Marca">
+                        <Link to={`/activos?idMarca=${activo.idMarca}`} className="campo-link">
+                            {activo.marca}
+                        </Link>
+                    </Campo>
                     <Campo etiqueta="Modelo">{activo.modelo ?? "—"}</Campo>
                     <Campo etiqueta="N° de serie">{activo.numeroSerie ?? "—"}</Campo>
                     <Campo etiqueta="Ubicación">
-                        <Ubicacion ruta={activo.ubicacion} />
+                        {activo.idUbicacion ? (
+                            <Link to={`/activos?idUbicacion=${activo.idUbicacion}`} className="campo-link">
+                                <Ubicacion ruta={activo.ubicacion} />
+                            </Link>
+                        ) : (
+                            <Ubicacion ruta={activo.ubicacion} />
+                        )}
                     </Campo>
                     <Campo etiqueta="Asignado a">
-                        {activo.personaAsignada ?? <span className="vacio">Sin asignar</span>}
+                        {activo.personaAsignada ? (
+                            activo.idPersona ? (
+                                <Link to={`/persona/${activo.idPersona}`} className="campo-link">
+                                    {activo.personaAsignada}
+                                </Link>
+                            ) : (
+                                activo.personaAsignada
+                            )
+                        ) : (
+                            <span className="vacio">Sin asignar</span>
+                        )}
                     </Campo>
                     <Campo etiqueta="Precio unitario">{formatearPrecio(activo.precioUnitario)}</Campo>
                     <Campo etiqueta="Fecha de registro">{formatearFecha(activo.fechaRegistro)}</Campo>
@@ -421,6 +473,10 @@ export default function ActivoPage() {
             <Seccion titulo="Atributos" cantidad={activo.valores.length}>
                 <ListaValores valores={activo.valores} onEditarValor={handleAbrirEditarValor} />
             </Seccion>
+
+            {activo.padre &&(<Seccion titulo="Es componente de">
+                <ActivoPadre padre={activo.padre} />
+            </Seccion>)}
 
             <Seccion titulo="Componentes" cantidad={activo.componentes.length}>
                 <ListaComponentes componentes={activo.componentes} />
