@@ -307,13 +307,7 @@ export default function TipoDetalle() {
 
     return (
         <main className="activo-page">
-            <button
-                type="button"
-                onClick={() => navigate("/tipos")}
-                className="text-sm text-blue-600 hover:underline mb-4 inline-block cursor-pointer"
-            >
-                ← Volver a Tipos
-            </button>
+            
 
             <header className="activo-header">
                 <div>

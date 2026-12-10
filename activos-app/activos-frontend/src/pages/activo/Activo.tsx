@@ -352,6 +352,7 @@ export default function ActivoPage() {
                 <div className="flex items-center gap-2 flex-wrap">
                     <span className={claseEstado(activo.estado)}>{activo.estado}</span>
                     <Button
+                        className="header-button"
                         size="small"
                         variant="outlined"
                         startIcon={<EditIcon />}
@@ -360,6 +361,7 @@ export default function ActivoPage() {
                         Editar
                     </Button>
                     <Button
+                        className="header-button"
                         size="small"
                         variant="outlined"
                         color="warning"
@@ -370,6 +372,7 @@ export default function ActivoPage() {
                     </Button>
                     {estaDeBaja ? (
                         <Button
+                            className="header-button"
                             size="small"
                             variant="outlined"
                             color="success"
@@ -380,6 +383,7 @@ export default function ActivoPage() {
                         </Button>
                     ) : (
                         <Button
+                            className="header-button"
                             size="small"
                             variant="outlined"
                             color="error"
@@ -390,6 +394,7 @@ export default function ActivoPage() {
                         </Button>
                     )}
                     <Button
+                        className="header-button"
                         size="small"
                         variant="outlined"
                         color="inherit"

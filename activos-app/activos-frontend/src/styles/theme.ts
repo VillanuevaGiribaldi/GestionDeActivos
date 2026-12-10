@@ -1,3 +1,4 @@
+import { Margin, MarginOutlined } from "@mui/icons-material";
 import { createTheme } from "@mui/material/styles";
 
 const theme = createTheme({
@@ -37,6 +38,16 @@ const theme = createTheme({
                     }
                 },
             },
+        },
+        MuiButton: {
+            styleOverrides: {
+                root: {
+                    "&.header-button": {
+                        marginLeft: 5,
+                        marginTop: 5,
+                    }
+                },
+            }
         },
     },
 });

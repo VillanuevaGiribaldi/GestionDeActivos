@@ -117,13 +117,7 @@ export default function ProveedorDetalle() {
     ).size;
     return (
         <main className="activo-page">
-            <button
-                type="button"
-                onClick={() => navigate("/proveedores")}
-                className="text-sm text-blue-600 hover:underline mb-4 inline-block cursor-pointer"
-            >
-                ← Volver a Proveedores
-            </button>
+            
 
             <header className="activo-header">
                 <div>

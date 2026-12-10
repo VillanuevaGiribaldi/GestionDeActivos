@@ -21,6 +21,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import BlockIcon from '@mui/icons-material/Block';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import Autocompletar from '@/components/Autocompletar';
+import { useNavigate } from 'react-router-dom';
 
 const ROLES_BASE = [
     { value: 'ADMIN', label: 'Administrador (ADMIN)' },
@@ -50,7 +51,7 @@ export default function Usuarios() {
     const [errorEstado, setErrorEstado] = useState<string | null>(null);
 
     const getEstadoUsuario = (u: Usuario) => u.estadoUsuario ?? u.estado;
-
+    const navigate = useNavigate();
     const fetchDatos = async () => {
         setCargando(true);
         try {
@@ -286,7 +287,7 @@ export default function Usuarios() {
                                     : `Persona #${usuario.idPersona}`;
 
                                 return (
-                                    <TableRow key={usuario.idUsuario} hover>
+                                    <TableRow key={usuario.idUsuario} onClick={() => navigate(`/persona/${usuario.idPersona}`)}>
                                         <TableCell>{usuario.idUsuario}</TableCell>
                                         <TableCell className="font-medium text-gray-900">
                                             {usuario.username}
