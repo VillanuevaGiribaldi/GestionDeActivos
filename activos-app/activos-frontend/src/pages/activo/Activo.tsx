@@ -159,6 +159,7 @@ export default function ActivoPage() {
     const { id } = useParams<{ id: string }>();
 
     const [activo, setActivo] = useState<Activo | null>(null);
+    const [padre, setPadre] = useState<Activo | null>(null);
     const [estados, setEstados] = useState<Estado[]>([]);
     const [error, setError] = useState("");
     const [cargando, setCargando] = useState(true);

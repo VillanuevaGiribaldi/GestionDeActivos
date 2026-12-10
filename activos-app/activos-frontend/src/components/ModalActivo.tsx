@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
     Dialog, DialogTitle, DialogContent, DialogActions,
-    Button, TextField, MenuItem, Alert, Divider, Typography
+    Button, TextField, Alert, Divider, Typography
 } from "@mui/material";
 import { crearActivo, modificarActivo } from "../assets/services/activoService";
 import { listarTipos } from "../assets/services/tipoService";
@@ -386,23 +386,7 @@ export default function ModalActivo({
                             value={parseInt(compone)}
                             onChange={(valor) => setCompone(String(valor))}
                         />
-                        <TextField
-                            select
-                            label="Compone a (opcional)"
-                            fullWidth
-                            value={compone}
-                            onChange={(e) => setCompone(e.target.value)}
-                        >
-                            <MenuItem value="">
-                                <em>Ninguno (Equipo independiente)</em>
-                            </MenuItem>
-                            {padresDisponibles.map((a) => (
-                                <MenuItem key={a.idActivo} value={String(a.idActivo)}>
-                                    {a.nombreActivo} ({a.tipo})
-                                </MenuItem>
-                            ))}
-                        </TextField>
-                        
+                                               
                         
                     </div>
 
@@ -410,7 +394,9 @@ export default function ModalActivo({
                     {!activoEditando && idTipo && (
                         <>
                             <Divider className="!my-4" />
-                            <Typography variant="subtitle1" fontWeight={600}>
+                            <Typography sx={{
+                                variant: "subtitle1",
+                                fontWeight: 600}}>
                                 Atributos del Tipo seleccionado
                             </Typography>
 

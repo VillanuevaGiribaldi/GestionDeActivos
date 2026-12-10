@@ -13,6 +13,9 @@ export interface Componente {
     tipo: string;
     marca: string;
 }
+export interface Padre {
+    
+}
 
 export interface Activo {
     idActivo: number;

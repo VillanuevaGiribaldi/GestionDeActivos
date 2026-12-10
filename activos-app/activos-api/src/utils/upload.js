@@ -44,7 +44,7 @@ export const subirArchivoImagen = (req, res, next) => {
 export const eliminarArchivoImagen = async (filename) => {
     if(!filename) throw new Error("nombre del archivo faltante");
    const filePath = path.resolve(IMG_DIR, filename);
-   console.log("path: "+filePath)
+   
 
     if (path.dirname(filePath) !== path.resolve(IMG_DIR)) {
         throw new Error("Ruta de archivo inválida");

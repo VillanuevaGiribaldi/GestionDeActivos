@@ -107,7 +107,6 @@ const detalleProveedor = async (req,res) => {
     try {
         const idUrl = parseInt(req.params.id);
         const result = await Proveedor.detalleProveedor(idUrl);
-        console.log(result)
         return res.status(201).json({
             message: "Detalle de facturas y mantenimientos obtenido", 
             data: result    

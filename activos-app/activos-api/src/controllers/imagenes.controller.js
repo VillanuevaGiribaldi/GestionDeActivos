@@ -117,7 +117,7 @@ const eliminarImagen = async (req,res) => {
         const idUrl = parseInt(req.params.id);
         const img = await Imagen.buscarPorId(idUrl)
         if (!img) res.status(500).json({ message: "Error interno buscar la imagen indicada" })
-        console.log(img)
+        
         await eliminarArchivoImagen(String(img.ruta).split("/")[2])
         await Imagen.eliminar(idUrl);
 
@@ -130,7 +130,6 @@ const eliminarImagen = async (req,res) => {
 }
 
 const cargarImagen = async (params) => {
-    console.log("cargando imagen")
     return express.static(UPLOADS_DIR, { maxAge: "7d", index: false })
 }
 

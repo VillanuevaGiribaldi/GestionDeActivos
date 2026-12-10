@@ -43,6 +43,11 @@ const getActivo = async (req, res) => {
         activoData.valores = valoresData
         const componentesData = await Activo.obtenerComponentesActivo(parseInt(req.params.id))
         activoData.componentes = componentesData
+        console.log(activoData)
+    if (activoData.compone){
+        const padreData = await Activo.buscarPorId(parseInt(activoData.compone))
+        activoData.padre = padreData
+    } else  {activoData.padre = null}
         res.status(200).json({
             data: activoData,
             message: "Operación exitosa"

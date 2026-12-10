@@ -278,6 +278,7 @@ BEGIN
         a.idActivo,
         a.nombre AS `nombre del activo`,
         a.numeroSerie,
+        a.compone,
         a.modelo,
         a.precioUnitario,
         a.fechaRegistro,
