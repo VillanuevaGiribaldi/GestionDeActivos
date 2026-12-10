@@ -39,6 +39,7 @@ export interface Activo {
     compone?: number | null;
     valores: Valor[];
     componentes: Componente[];
+    padre?: Componente | Componente[] | null;
 }
 
 export interface ActivoResponse {

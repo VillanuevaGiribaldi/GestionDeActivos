@@ -279,11 +279,11 @@ BEGIN
         a.nombre AS `nombre del activo`,
         a.numeroSerie,
         a.compone,
+        a.idFactura,
         a.modelo,
         a.precioUnitario,
         a.fechaRegistro,
-        
-        
+
         -- Nombres legibles de los catálogos para el frontend
         t.nombre AS tipo,
         a.idTipo,
@@ -294,19 +294,15 @@ BEGIN
         a.idUbicacion,
         e.nombre AS estado,
         a.idEstado,
+        a.idPersona,
         CONCAT(p.nombre, ' ', p.apellido) AS personaAsignada
-        
-        -- JSON completo de características extra
-        -- a.atributosExtra       
     FROM Activos a
-    -- INNER JOIN para los catálogos obligatorios 
     INNER JOIN Tipos t ON a.idTipo = t.idTipo
     INNER JOIN Marcas m ON a.idMarca = m.idMarca
-    INNER JOIN Ubicaciones u ON a.idUbicacion = u.idUbicacion 
+    INNER JOIN Ubicaciones u ON a.idUbicacion = u.idUbicacion
     INNER JOIN Estados e ON a.idEstado = e.idEstado
-    -- LEFT JOIN para el catálogo opcional
     LEFT JOIN Personas p ON a.idPersona = p.idPersona
-    WHERE a.`idActivo`=pId;
+    WHERE a.idActivo = pId;
 END//
 DELIMITER ;
 
