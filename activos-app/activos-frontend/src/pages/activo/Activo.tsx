@@ -4,6 +4,7 @@ import {
     Button, IconButton, Tooltip, Dialog, DialogTitle,
     DialogContent, DialogActions, TextField, MenuItem, Alert
 } from "@mui/material";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
 import ModalQrActivo from "../../components/ModalQrActivo.tsx";
 import EditIcon from "@mui/icons-material/Edit";
@@ -14,7 +15,7 @@ import "../../styles/Activo.css";
 import {
     getActivo,
     modificarValorActivo,
-    bajaActivo,
+    bajaActivo, altaActivo
 } from "../../assets/services/activoService.tsx";
 import { getEstados } from "../../assets/services/estadoService.tsx";
 import GaleriaImagenes from "../../components/GaleriaImagenes.tsx";
@@ -183,6 +184,13 @@ export default function ActivoPage() {
     const [procesandoBaja, setProcesandoBaja] = useState(false);
     const [errorBaja, setErrorBaja] = useState<string | null>(null);
 
+    // Modal Alta Lógica / Reactivación
+    const [modalAltaAbierto, setModalAltaAbierto] = useState(false);
+    const [idEstadoAlta, setIdEstadoAlta] = useState("");
+    const [comentarioAlta, setComentarioAlta] = useState("");
+    const [procesandoAlta, setProcesandoAlta] = useState(false);
+    const [errorAlta, setErrorAlta] = useState<string | null>(null);
+
     const cargar = useCallback(async () => {
         setCargando(true);
         setError("");
@@ -286,9 +294,50 @@ export default function ActivoPage() {
         }
     };
 
+    // --- Alta Lógica / Reactivación ---
+    const handleAbrirAlta = () => {
+        const estadoOp = estados.find((e) => e.nombre.toLowerCase().includes("operativ"));
+        setIdEstadoAlta(estadoOp ? String(estadoOp.idEstado) : "");
+        setComentarioAlta("");
+        setErrorAlta(null);
+        setModalAltaAbierto(true);
+    };
+
+    const handleConfirmarAlta = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!activo) return;
+        if (!idEstadoAlta) {
+            setErrorAlta("Debe seleccionar el estado de alta");
+            return;
+        }
+
+        setProcesandoAlta(true);
+        setErrorAlta(null);
+        try {
+            const res = await altaActivo(
+                activo.idActivo,
+                parseInt(idEstadoAlta, 10),
+                comentarioAlta.trim() || "Alta / Reactivación del activo"
+            );
+            if (res.error) {
+                setErrorAlta(res.error);
+            } else {
+                setModalAltaAbierto(false);
+                await cargar();
+                setRecargaHistorial((n) => n + 1);
+            }
+        } catch (err) {
+            setErrorAlta(err instanceof Error ? err.message : "No se pudo dar de alta el activo");
+        } finally {
+            setProcesandoAlta(false);
+        }
+    };
+
     if (cargando) return <main className="activo-page"><p>Cargando…</p></main>;
     if (error) return <main className="activo-page"><p className="activo-error">{error}</p></main>;
     if (!activo) return null;
+
+    const estaDeBaja = activo.estado.toLowerCase().includes("baja");
 
     return (
         <main className="activo-page">
@@ -318,15 +367,27 @@ export default function ActivoPage() {
                     >
                         Mantenimiento
                     </Button>
-                    <Button
-                        size="small"
-                        variant="outlined"
-                        color="error"
-                        startIcon={<BlockIcon />}
-                        onClick={handleAbrirBaja}
-                    >
-                        Dar de baja
-                    </Button>
+                    {estaDeBaja ? (
+                        <Button
+                            size="small"
+                            variant="outlined"
+                            color="success"
+                            startIcon={<CheckCircleIcon />}
+                            onClick={handleAbrirAlta}
+                        >
+                            Dar de alta
+                        </Button>
+                    ) : (
+                        <Button
+                            size="small"
+                            variant="outlined"
+                            color="error"
+                            startIcon={<BlockIcon />}
+                            onClick={handleAbrirBaja}
+                        >
+                            Dar de baja
+                        </Button>
+                    )}
                     <Button
                         size="small"
                         variant="outlined"
@@ -478,6 +539,58 @@ export default function ActivoPage() {
                             disabled={procesandoBaja}
                         >
                             {procesandoBaja ? "Procesando..." : "Confirmar Baja"}
+                        </Button>
+                    </DialogActions>
+                </form>
+            </Dialog>
+            {/* Modal Alta Lógica / Reactivación */}
+            <Dialog
+                open={modalAltaAbierto}
+                onClose={() => !procesandoAlta && setModalAltaAbierto(false)}
+                fullWidth
+                maxWidth="xs"
+            >
+                <form onSubmit={handleConfirmarAlta}>
+                    <DialogTitle>Dar de alta activo</DialogTitle>
+                    <DialogContent className="space-y-4 !pt-2">
+                        {errorAlta && <Alert severity="error">{errorAlta}</Alert>}
+                        <TextField
+                            select
+                            label="Nuevo Estado"
+                            fullWidth
+                            required
+                            value={idEstadoAlta}
+                            onChange={(e) => setIdEstadoAlta(e.target.value)}
+                        >
+                            {estados
+                                .filter((est) => !est.nombre.toLowerCase().includes("baja"))
+                                .map((est) => (
+                                    <MenuItem key={est.idEstado} value={String(est.idEstado)}>
+                                        {est.nombre}
+                                    </MenuItem>
+                                ))}
+                        </TextField>
+                        <TextField
+                            label="Motivo / Comentario"
+                            fullWidth
+                            multiline
+                            rows={2}
+                            value={comentarioAlta}
+                            onChange={(e) => setComentarioAlta(e.target.value)}
+                            placeholder="Ej: Equipo reincorporado al inventario"
+                        />
+                    </DialogContent>
+                    <DialogActions className="px-6 pb-4">
+                        <Button onClick={() => setModalAltaAbierto(false)} disabled={procesandoAlta}>
+                            Cancelar
+                        </Button>
+                        <Button
+                            type="submit"
+                            variant="contained"
+                            color="success"
+                            disabled={procesandoAlta}
+                        >
+                            {procesandoAlta ? "Procesando..." : "Confirmar Alta"}
                         </Button>
                     </DialogActions>
                 </form>

@@ -82,6 +82,20 @@ export const bajaActivo = (
     });
 };
 
+export const altaActivo = (
+    idActivo: number,
+    idEstadoAlta: number,
+    comentario: string
+) => {
+    return apiRequest<apiResponse<unknown>>(`/activo/${idActivo}/alta`, {
+        method: "PUT",
+        body: JSON.stringify({
+            idEstadoAlta,
+            comentario,
+        }),
+    });
+};
+
 
 
 

@@ -129,7 +129,7 @@ const bajaActivo = async (req, res) => {
     try {
         const idUrl = parseInt(req.params.id);
         const idUsuario = parseInt(req.usuario.id);
-         
+        
         const comentario = req.body?.comentario || 'Baja lógica del sistema';
         
         if (!req.body?.idEstadoBaja) {
@@ -146,6 +146,31 @@ const bajaActivo = async (req, res) => {
         }
     }
 }
+
+const altaActivo = async (req, res) => {
+    try {
+        const idUrl = parseInt(req.params.id);
+        const idUsuario = parseInt(req.usuario.id);
+
+        const comentario = req.body?.comentario || 'Alta / Reactivación del activo';
+
+        if (!req.body?.idEstadoAlta) {
+            return res.status(400).json({
+                message: "Debe indicar un estado de alta (idEstadoAlta) en el cuerpo de la petición"
+            });
+        }
+        const idEstadoAlta = parseInt(req.body.idEstadoAlta);
+
+        await Activo.darDeAlta(idUrl, idEstadoAlta, idUsuario, comentario);
+        return res.status(200).json({ message: "Activo dado de alta exitosamente" });
+    } catch (error) {
+        console.error('Error al dar de alta el activo:', error);
+        if (!catchSQL45000(res, error, "No se pudo dar de alta el activo")) {
+            return res.status(500).json({ message: "Error interno al dar de alta el activo" });
+        }
+    }
+};
+
 const resumenActivos =async (req,res) => {
 
     try {
@@ -174,4 +199,4 @@ const resumenActivos =async (req,res) => {
     }
 }
 
-export { nuevoActivo, getActivo, listarActivos,resumenActivos, modificarActivo,modificarValorActivo, bajaActivo };
+export { nuevoActivo, getActivo, listarActivos,resumenActivos, modificarActivo,modificarValorActivo, bajaActivo, altaActivo };

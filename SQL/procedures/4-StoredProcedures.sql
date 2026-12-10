@@ -1159,6 +1159,67 @@ BEGIN
 END//
 DELIMITER ;
 
+-- =========================================== ALTA ACTIVO
+DROP PROCEDURE IF EXISTS sp_altaActivo;
+DELIMITER //
+
+CREATE PROCEDURE sp_altaActivo(
+    IN pIdActivo INT,
+    IN pIdEstadoAlta INT,
+    IN pIdUsuario INT,
+    IN pComentario VARCHAR(200)
+)
+BEGIN
+    DECLARE vViejoIdEstado INT;
+    DECLARE vViejoIdUbicacion INT;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    IF pIdActivo IS NULL OR pIdEstadoAlta IS NULL OR pIdUsuario IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Faltan parámetros obligatorios para dar de alta el activo';
+    END IF;
+
+    SELECT idEstado, idUbicacion INTO vViejoIdEstado, vViejoIdUbicacion
+    FROM Activos
+    WHERE idActivo = pIdActivo;
+
+    IF vViejoIdEstado IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El activo indicado no existe';
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM Estados WHERE idEstado = pIdEstadoAlta AND estado = 'A') THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El estado de alta indicado no existe o está inactivo';
+    END IF;
+
+    IF vViejoIdEstado = pIdEstadoAlta THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El activo ya se encuentra en ese estado';
+    END IF;
+
+    START TRANSACTION;
+
+    UPDATE Activos
+    SET idEstado = pIdEstadoAlta
+    WHERE idActivo = pIdActivo;
+
+    INSERT INTO Historial (idUsuario, idActivo, fecha, comentario, tipo, estadoAnterior, estadoNuevo)
+    VALUES (
+        pIdUsuario,
+        pIdActivo,
+        NOW(),
+        COALESCE(NULLIF(TRIM(pComentario), ''), 'Alta / Reactivación del activo'),
+        'A',
+        JSON_OBJECT('idEstado', vViejoIdEstado, 'idUbicacion', vViejoIdUbicacion),
+        JSON_OBJECT('idEstado', pIdEstadoAlta, 'idUbicacion', vViejoIdUbicacion)
+    );
+
+    COMMIT;
+END//
+DELIMITER ;
+
 -- =====================================================
 -- VALORES
 -- =====================================================

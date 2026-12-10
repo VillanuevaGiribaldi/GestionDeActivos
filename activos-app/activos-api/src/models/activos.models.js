@@ -107,6 +107,13 @@ class Activo {
         return result;
     }
 
+    static async darDeAlta(idActivo, idEstadoAlta, idUsuarioModificador, comentario) {
+        const result = await pool.execute(
+            'CALL sp_altaActivo( ?, ?, ?, ? );',
+            [idActivo, idEstadoAlta, idUsuarioModificador, comentario]
+        );
+        return result;
+    }
 
     static async buscarPorId(idActivo) {
         // sp_obtenerDetalleActivo empaqueta la tabla Valores de vuelta a un JSON
